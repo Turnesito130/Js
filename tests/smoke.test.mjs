@@ -2,24 +2,36 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const local = await readFile(new URL('../conquest-engine.js', import.meta.url), 'utf8');
-const server = await readFile(new URL('../server/worker.js', import.meta.url), 'utf8');
+const engine = await readFile(new URL('../conquest-engine.js', import.meta.url), 'utf8');
+const racing = await readFile(new URL('../racing3d.js', import.meta.url), 'utf8');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const app = await readFile(new URL('../app.js', import.meta.url), 'utf8');
 
-test('local and online modes share the same six starting countries', () => {
-  const ids = ['usa','russia','china','spain','uk','france'];
-  for (const id of ids) {
-    assert.match(local, new RegExp('^    ' + id + ':\\{', 'm'));
-    assert.match(server, new RegExp('^  ' + id + ':\\{', 'm'));
-  }
+test('World Conquest has an expanded 17-country roster', () => {
+  const ids = ['usa','canada','mexico','brazil','uk','france','spain','germany','italy','russia','turkey','egypt','nigeria','india','china','japan','australia'];
+  for (const id of ids) assert.match(engine, new RegExp('^    ' + id + ':\\{', 'm'));
 });
 
-test('the conquest UI describes neutral countries, not AI opponents', () => {
-  assert.ok(html.includes('PAÍS NEUTRAL'));
-  assert.ok(html.includes('no están controlados por una IA'));
+test('territories are selectable and campaigns are limited to nearby neutral territory', () => {
+  assert.ok(engine.includes('data-territory'));
+  assert.ok(engine.includes('Solo puedes atacar territorios cercanos'));
+  assert.ok(engine.includes('state.territories.push(target)'));
 });
 
-test('server validates campaign targets and known action costs', () => {
-  assert.ok(server.includes('Object.hasOwn(COSTS,action)'));
-  assert.ok(server.includes('Object.hasOwn(world.countries,target)'));
+test('the browser build has no multiplayer controls or client scripts', () => {
+  assert.ok(!html.includes('MULTIJUGADOR ONLINE'));
+  assert.ok(!html.includes('multiplayer-client.js'));
+  assert.ok(!html.includes('multiplayer-config.js'));
+});
+
+test('Racing has mobile steering and a three-lap finish condition', () => {
+  assert.ok(html.includes('data-drive='));
+  assert.ok(racing.includes('lap>3'));
+  assert.ok(app.includes('js:race-finished'));
+});
+
+test('both games keep local save and race completion behavior', () => {
+  assert.ok(engine.includes('js-world-conquest-v2'));
+  assert.ok(engine.includes('setInterval(tick,1000)'));
+  assert.ok(racing.includes('raceStartedAt'));
 });
