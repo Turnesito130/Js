@@ -52,7 +52,6 @@
     paint();save();
   }
   document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action)));
-  $('#startConquest').addEventListener('click',()=>start($('#countrySelect').value,true));
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('js-world-conquest-v1')||'null')}catch(e){return null}})();
   if(saved&&saved.state&&defs[saved.state.id]){$('#countrySelect').value=saved.state.id;$('#countryFlag').textContent=saved.state.flag;$('#countryName').textContent=saved.state.name.toUpperCase();$('#conquestMessage').textContent='Existe una partida guardada de '+saved.state.name+'. Pulsa CONTINUAR para reanudarla.'}
   window.JSConquestEngine={start,save,act,getState:()=>state?structuredClone(state):null};
