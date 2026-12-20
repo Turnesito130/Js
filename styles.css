@@ -37,3 +37,9 @@
 .touch-controls button{pointer-events:auto;width:48px;height:48px;border:1px solid #ffffff70;border-radius:50%;background:#081722bb;color:#f5ffff;font-size:17px;touch-action:none;backdrop-filter:blur(8px)}
 .touch-controls button:active{background:#76e2df;color:#061216}
 @media(hover:none),(max-width:760px){.touch-controls{display:flex}.race-stage{min-height:360px}.race-hud{top:12px;left:12px;right:12px}.race-hud strong{font-size:22px}}
+
+.strategy-time-controls{display:grid;grid-template-columns:1fr auto 58px 1fr;gap:6px;align-items:center;margin:10px 0}
+.strategy-time-controls button,.strategy-time-controls select{background:#12232e;border:1px solid #ffffff25;color:#e3eeee;padding:8px 5px;font:8px 'DM Mono',monospace;cursor:pointer;min-width:0}
+.strategy-time-controls label{font:8px 'DM Mono',monospace;color:#91a0b0}
+.strategy-time-controls button:hover{border-color:var(--cyan);color:var(--cyan)}
+@media(max-width:560px){.strategy-time-controls{grid-template-columns:1fr auto 54px 1fr}.strategy-time-controls button{font-size:7px}}
