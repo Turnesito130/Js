@@ -32,7 +32,7 @@ test('Racing has mobile steering and a three-lap finish condition', () => {
 
 test('both games keep local save and race completion behavior', () => {
   assert.ok(engine.includes('js-world-conquest-v2'));
-  assert.ok(engine.includes('setInterval(tick,1000)'));
+  assert.ok(engine.includes('setInterval(tick,1000/speedMultiplier)'));
   assert.ok(racing.includes('raceStartedAt'));
 });
 
