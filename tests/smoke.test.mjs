@@ -50,7 +50,7 @@ test('Racing catalogue contains real, sourced supercars and hypercars with hones
   assert.ok(cars.includes('sourceLabel'));
   assert.ok(cars.includes('zero100:null'));
   assert.ok(cars.includes('braking:null'));
-  assert.ok((cars.match(/id:'/g)||[]).length >= 62);
+  assert.ok((cars.match(/\"id\":|id:'/g)||[]).length >= 62);
   assert.ok(cars.includes('ferrari-laferrari'));
   assert.ok(cars.includes('gma-t50'));
   assert.ok(cars.includes('maserati-mcxtrema'));
