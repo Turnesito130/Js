@@ -43,7 +43,8 @@
       <div class="game-head"><button class="back-button" data-back>← VOLVER</button><div><span class="eyebrow">JS / 01</span><h2>RACING<span>.</span></h2></div><span class="mode-tag">SINGLE PLAYER · ARCADE</span></div>
       <div class="racing-layout">
         <div class="race-stage"><canvas id="raceCanvas" aria-label="Vista de conducción"></canvas><div id="threeStage" aria-label="Circuito 3D"></div><div class="race-hud"><div><small>VELOCIDAD</small><strong id="speed">000</strong><small>KM/H</small></div><div class="race-lap">VUELTA <b id="lap">01</b><span> / 03</span></div><div class="race-time"><small>TIEMPO</small><b id="raceTime">00:00.0</b></div></div><div class="touch-controls" aria-label="Controles táctiles"><button data-drive="arrowleft">◀</button><button data-drive="arrowdown">▼</button><button data-drive="arrowup">▲</button><button data-drive="arrowright">▶</button></div><div class="race-overlay" id="raceOverlay"><span class="eyebrow">READY TO DRIVE?</span><h3>THE ROAD<br>IS YOURS.</h3><button class="primary-button" id="startRace">INICIAR CARRERA <span>↗</span></button></div></div>
-        <aside class="race-options"><p class="eyebrow">CONFIGURACIÓN</p><label for="trackSelect">SELECCIONA CIRCUITO</label><select id="trackSelect"><option value="coast">Coastal Run</option><option value="desert">Desert Ring</option><option value="night">Neon District</option></select><div class="car-preview"><div class="car-silhouette">▰</div><small>VEHÍCULO DE PRUEBA</small><strong>JS / GT-01</strong><span>RWD · CLASS A</span></div><div class="control-note"><b>CONTROLES</b><span>← → o A / D · Girar</span><span>↑ o W · Acelerar</span><span>↓ o S · Frenar</span><span>ESPACIO · Reiniciar</span></div><p class="prototype-note">Modo individual. Elige circuito, domina las curvas y completa tres vueltas.</p></aside>
+        <aside class="race-options"><p class="eyebrow">CONFIGURACIÓN</p><label for="trackSelect">SELECCIONA CIRCUITO</label><select id="trackSelect"><option value="coast">Coastal Run</option><option value="desert">Desert Ring</option><option value="night">Neon District</option></select><div class="car-preview" id="carPreview"><div class="car-silhouette">▰</div><small>GARAGE / COCHES REALES</small><strong id="selectedCarName">Ferrari 296 GTB</strong><span id="selectedCarClass">SUPERCAR · HÍBRIDO</span></div>
+          <div class="car-catalog"><p class="eyebrow">GARAJE / CATÁLOGO</p><label for="carSelect">SELECCIONA TU COCHE</label><select id="carSelect"></select><div class="car-spec-grid" id="carSpecs" aria-live="polite"></div><p class="car-source" id="carSource"></p></div><div class="control-note"><b>CONTROLES</b><span>← → o A / D · Girar</span><span>↑ o W · Acelerar</span><span>↓ o S · Frenar</span><span>ESPACIO · Reiniciar</span></div><p class="prototype-note">Modo individual. Elige circuito, domina las curvas y completa tres vueltas.</p></aside>
       </div>
     </section>
 
@@ -63,6 +64,7 @@
   </main>
   <footer class="footer"><span>© 2026 JS UNIVERSE</span><span>BUILT TO PLAY DIFFERENT</span><span>V 0.1.0 / FOUNDATION</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="./cars.js"></script>
   <script src="./racing3d.js"></script>
   <script src="./app.js"></script>
   <script src="./conquest-engine.js"></script>
