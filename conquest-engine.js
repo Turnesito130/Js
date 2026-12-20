@@ -39,7 +39,7 @@
     if(continueSaved){try{restored=JSON.parse(localStorage.getItem('js-world-conquest-v1')||'null')}catch(e){}}
     if(restored&&restored.state&&restored.state.id===country){state=restored.state;day=restored.day||1;log=restored.log||[];note('Partida recuperada.')}
     else{const d=defs[country]||defs.usa;state={...d,id:country,territory:[...d.territory],cash:d.cash};day=1;log=[];note('Has iniciado una nueva partida con '+state.name+'.')}
-    paint();if(window.JSNet?.connected){window.JSNet.send('conquest:select',{countryId:country});}else timer=setInterval(tick,1000);save();
+    paint();if(window.JSNet?.connected){window.JSNet.send('conquest:select',{countryId:country,playerKey:window.JSNet.playerKey});}else timer=setInterval(tick,1000);save();
   }
   function act(type,target){
     if(!state){note('Primero crea o continúa una partida.');return}
@@ -56,7 +56,7 @@
   document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action,$('#campaignTarget')?.value)));
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('js-world-conquest-v1')||'null')}catch(e){return null}})();
   if(saved&&saved.state&&defs[saved.state.id]){$('#countrySelect').value=saved.state.id;$('#countryFlag').textContent=saved.state.flag;$('#countryName').textContent=saved.state.name.toUpperCase();$('#conquestMessage').textContent='Existe una partida guardada de '+saved.state.name+'. Pulsa CONTINUAR para reanudarla.'}
-  window.addEventListener('js:welcome',e=>{if(state&&window.JSNet?.connected)window.JSNet.send('conquest:select',{countryId:state.id})});
+  window.addEventListener('js:welcome',e=>{if(state&&window.JSNet?.connected)window.JSNet.send('conquest:select',{countryId:state.id,playerKey:window.JSNet.playerKey})});
   window.addEventListener('js:network',e=>{const m=e.detail||{};if(m.type==='conquest:state'&&m.payload&&window.JSNet?.playerId){const id=m.payload.players?.[window.JSNet.playerId];if(id&&m.payload.countries?.[id]){state=m.payload.countries[id];state.id=id;day=m.payload.day||day;paint();save()}}if(m.type==='error')note(m.message||'Error de sala')});
   window.JSConquestEngine={start,save,act,getState:()=>state?JSON.parse(JSON.stringify(state)):null};
 })();
