@@ -10,3 +10,25 @@
 .campaign-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}.campaign-controls select{min-width:0;background:#111e2a;border:1px solid #ffffff25;color:#dce8e8;padding:9px;font:8px 'DM Mono',monospace}.campaign-controls button{background:#3a2526;border:1px solid #9a5d58;color:#f1d8d4;padding:8px 4px;font:8px 'DM Mono',monospace;cursor:pointer}.campaign-controls button:hover{background:#593332}
 
 .campaign-label{display:block;color:#9aabb4;font:8px 'DM Mono',monospace;letter-spacing:1px;margin:12px 0 6px}.campaign-controls{margin-top:0}
+
+/* World Conquest — interactive single-player territory map */
+.map-art-world{background:radial-gradient(ellipse at 50% 48%,#153d48 0,#0a2633 62%,#06131e 100%);min-height:440px}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(#8ad8d022 1px,transparent 1px),linear-gradient(90deg,#8ad8d022 1px,transparent 1px);background-size:36px 36px;opacity:.5}
+.map-continent{position:absolute;color:#a8d1c4;background:linear-gradient(145deg,#315f57,#1a4948);border:1px solid #9ed5bd55;box-shadow:inset 0 0 25px #0a1d2688;display:grid;place-items:center;font:9px 'DM Mono',monospace;letter-spacing:1px;opacity:.7;clip-path:polygon(10% 12%,45% 0,85% 13%,100% 48%,75% 90%,35% 100%,0 66%)}
+.north-america{left:6%;top:12%;width:26%;height:34%;transform:rotate(-8deg)}
+.south-america{left:23%;top:49%;width:13%;height:38%;transform:rotate(8deg)}
+.europe{left:43%;top:17%;width:17%;height:22%}
+.africa{left:45%;top:42%;width:19%;height:42%;transform:rotate(5deg)}
+.asia{left:59%;top:9%;width:35%;height:48%;transform:rotate(-4deg)}
+.oceania{left:77%;top:68%;width:17%;height:18%}
+.map-board{position:absolute;inset:0;z-index:2}
+.territory{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid #9bb9bb66;border-radius:8px;background:#102b39e8;color:#f0f7f5;padding:5px 7px;min-width:42px;cursor:pointer;box-shadow:0 4px 12px #0007;transition:transform .18s,border-color .18s,background .18s}
+.territory span{font-size:17px}.territory small{font:7px 'DM Mono',monospace;white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis}
+.territory:hover,.territory.selected{transform:translate(-50%,-50%) scale(1.18);border-color:#f0d18a;background:#263f4a;z-index:5}
+.territory.owned{border-color:#6de0c1;background:#16483fe8}.territory.capital{box-shadow:0 0 0 2px #e6c77a,0 0 18px #76e2df77}
+.target-info{grid-column:1/-1;color:#9aabb4;font:8px 'DM Mono',monospace;align-self:center}
+.strategy-resources{grid-template-columns:repeat(3,minmax(0,1fr))}
+.strategy-actions{grid-template-columns:1fr 1fr}
+.country-panel{max-height:none}
+@media(max-width:850px){.conquest-layout{grid-template-columns:1fr}.world-map-panel{min-height:400px}.map-art-world{min-height:380px}.country-panel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.country-panel>.eyebrow,.country-panel>h3,.country-panel>label,.country-panel>select,.country-panel>.country-flag,.country-panel>h4,.country-panel>.country-description,.country-panel>.stats,.country-panel>.strategy-dashboard,.country-panel>.primary-button,.country-panel>.prototype-note{grid-column:1/-1}}
+@media(max-width:560px){.map-art-world{min-height:340px}.map-continent{font-size:6px}.territory{padding:4px 5px;min-width:30px}.territory span{font-size:14px}.territory small{font-size:6px;max-width:48px}.strategy-resources{grid-template-columns:repeat(3,1fr)}}
