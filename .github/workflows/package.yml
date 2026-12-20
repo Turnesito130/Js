@@ -15,6 +15,7 @@ jobs:
         run: |
           node --check app.js
           node --check racing3d.js
+          node --check cars.js
           node --check conquest-engine.js
           node --test tests/*.test.mjs
       - name: Verify the project scripts are plain JavaScript
@@ -30,7 +31,7 @@ jobs:
       - name: Create browser ZIP
         run: |
           zip -r JS-browser-build.zip \
-            index.html styles.css app.js racing3d.js conquest-engine.js README.md
+            index.html styles.css app.js cars.js racing3d.js conquest-engine.js README.md
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
         with:
