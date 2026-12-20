@@ -43,7 +43,7 @@
       <div class="game-head"><button class="back-button" data-back>← VOLVER</button><div><span class="eyebrow">JS / 01</span><h2>RACING<span>.</span></h2></div><span class="mode-tag">ARCADE PROTOTYPE</span></div>
       <div class="racing-layout">
         <div class="race-stage"><canvas id="raceCanvas" aria-label="Vista de conducción"></canvas><div id="threeStage" aria-label="Circuito 3D"></div><div class="race-hud"><div><small>VELOCIDAD</small><strong id="speed">000</strong><small>KM/H</small></div><div class="race-lap">VUELTA <b id="lap">01</b><span> / 03</span></div><div class="race-time"><small>TIEMPO</small><b id="raceTime">00:00.0</b></div></div><div class="race-overlay" id="raceOverlay"><span class="eyebrow">READY TO DRIVE?</span><h3>THE ROAD<br>IS YOURS.</h3><button class="primary-button" id="startRace">INICIAR CARRERA <span>↗</span></button></div></div>
-        <aside class="race-options"><p class="eyebrow">CONFIGURACIÓN</p><label for="trackSelect">SELECCIONA CIRCUITO</label><select id="trackSelect"><option value="coast">Coastal Run</option><option value="desert">Desert Ring</option><option value="night">Neon District</option></select><div class="car-preview"><div class="car-silhouette">▰</div><small>VEHÍCULO DE PRUEBA</small><strong>JS / GT-01</strong><span>RWD · CLASS A</span></div><div class="control-note"><b>CONTROLES</b><span>← → o A / D · Girar</span><span>↑ o W · Acelerar</span><span>↓ o S · Frenar</span><span>ESPACIO · Reiniciar</span></div><p class="prototype-note">Prototipo local. El modo online llegará con el servidor multijugador.</p></aside>
+        <aside class="race-options"><p class="eyebrow">CONFIGURACIÓN</p><label for="trackSelect">SELECCIONA CIRCUITO</label><select id="trackSelect"><option value="coast">Coastal Run</option><option value="desert">Desert Ring</option><option value="night">Neon District</option></select><div class="car-preview"><div class="car-silhouette">▰</div><small>VEHÍCULO DE PRUEBA</small><strong>JS / GT-01</strong><span>RWD · CLASS A</span></div><div class="control-note"><b>CONTROLES</b><span>← → o A / D · Girar</span><span>↑ o W · Acelerar</span><span>↓ o S · Frenar</span><span>ESPACIO · Reiniciar</span></div><div class="network-panel"><div class="network-heading">MULTIJUGADOR ONLINE</div><div class="network-controls"><input class="room-code" maxlength="8" placeholder="CÓDIGO SALA" aria-label="Código de sala"><button data-room-create>CREAR</button><button data-room-join>UNIRSE</button><button data-room-copy aria-label="Copiar código">COPIAR</button></div><div class="network-status">Requiere desplegar el servidor online.</div></div><p class="prototype-note">El servidor está preparado como código, pero necesita desplegarse para activar las salas online.</p></aside>
       </div>
     </section>
 
@@ -57,7 +57,7 @@
           <div class="strategy-actions"><button data-action="industry">+ INDUSTRIA</button><button data-action="research">+ INVESTIGACIÓN</button><button data-action="infrastructure">+ INFRAESTRUCTURA</button><button data-action="defense">+ DEFENSA</button></div>
           <div class="strategy-log" id="strategyLog">Crea una partida para comenzar la simulación.</div>
         </div>
-        <button class="primary-button full" id="startConquest">CREAR / CONTINUAR PARTIDA <span>↗</span></button><p class="prototype-note" id="conquestMessage">La simulación local es una primera base. Las partidas online persistentes se añadirán al conectar el servidor.</p></aside>
+        <div class="network-panel"><div class="network-heading">MULTIJUGADOR ONLINE</div><div class="network-controls"><input class="room-code" maxlength="8" placeholder="CÓDIGO SALA" aria-label="Código de sala"><button data-room-create>CREAR</button><button data-room-join>UNIRSE</button><button data-room-copy aria-label="Copiar código">COPIAR</button></div><div class="network-status">Requiere desplegar el servidor online.</div></div><button class="primary-button full" id="startConquest">CREAR / CONTINUAR PARTIDA <span>↗</span></button><p class="prototype-note" id="conquestMessage">La simulación local es una primera base. Las partidas online persistentes se añadirán al conectar el servidor.</p></aside>
       </div>
     </section>
   </main>
@@ -66,5 +66,7 @@
   <script src="./racing3d.js"></script>
   <script src="./app.js"></script>
   <script src="./conquest-engine.js"></script>
+  <script src="./multiplayer-config.js"></script>
+  <script src="./multiplayer-client.js"></script>
 </body>
 </html>
