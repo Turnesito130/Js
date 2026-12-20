@@ -11,6 +11,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check racing3d.js
+          node --check conquest-engine.js
+          node --check multiplayer-config.js
+          node --check multiplayer-client.js
+          node --input-type=module --check < server/worker.js
       - name: Create browser ZIP
         run: |
           zip -r JS-browser-build.zip \
