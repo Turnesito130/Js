@@ -23,6 +23,7 @@ The ZIP is a browser application, not an installer. It does not require Linux, e
 - Six selectable starting countries with different initial economy, industry, technology, defense, stability and population values.
 - Real-time local economy tick, income, population growth and automatic local save.
 - Investment actions: industry, research, infrastructure and defense.
+- Territorial campaigns against unclaimed countries, with abstract strength/resistance resolution and country ownership in online rooms.
 - When connected to a deployed room server, country claims, shared economic ticks and validated investment actions are synchronized between players.
 
 ### Multiplayer server foundation
