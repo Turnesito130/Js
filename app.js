@@ -50,7 +50,7 @@
   function stopRace(){raceRunning=false;cancelAnimationFrame(raceFrame);if(window.JSRacing3D?.ready)window.JSRacing3D.stop();$('#raceOverlay')?.classList.remove('hidden')}
   $('#startRace').addEventListener('click',startRace);$('#trackSelect').addEventListener('change',()=>{if(window.JSRacing3D?.ready)window.JSRacing3D.setTrack($('#trackSelect').value);else drawRace(0)});window.addEventListener('resize',resizeCanvas);if(window.ResizeObserver)new ResizeObserver(resizeCanvas).observe(canvas);
 
-  function renderCountry(id){const c=countries[id];$('#countryFlag').textContent=c.flag;$('#countryName').textContent=c.name;$('#countryDescription').textContent=c.desc;$('#countryStats').innerHTML=Object.entries(c.stats).map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b><i style="--v:'+v+'%"></i></div>').join('')}
+  function renderCountry(id){const c=countries[id];if(!c)return;$('#countryFlag').textContent=c.flag;$('#countryName').textContent=c.name;$('#countryDescription').textContent=c.desc;$('#countryStats').innerHTML=Object.entries(c.stats).map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b><i style="--v:'+v+'%"></i></div>').join('')}
   $('#countrySelect').addEventListener('change',e=>renderCountry(e.target.value));renderCountry('usa');
   function stopSimulation(){if(simTimer)clearInterval(simTimer);simTimer=null}
   $('#startConquest').addEventListener('click',()=>{if(window.JSConquestEngine)window.JSConquestEngine.start($('#countrySelect').value);else $('#conquestMessage').textContent='El motor de estrategia no se ha cargado.';});
