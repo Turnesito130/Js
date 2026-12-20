@@ -62,7 +62,7 @@
     stop();let restored=null;try{restored=JSON.parse(localStorage.getItem('js-world-conquest-v2')||localStorage.getItem('js-world-conquest-v1')||'null')}catch(e){}
     if(continueSaved&&restored?.state?.id===country){state=restored.state;state.territories=state.territories||[country];state.military=state.military??Math.max(10,state.defense);day=restored.day||1;log=restored.log||[];note('Partida recuperada.')}
     else{const d=defs[country]||defs.usa;state={...clone(d),id:country,territories:[country],military:Math.round(d.defense*1.3),cash:d.cash};delete state.x;delete state.y;delete state.region;day=1;log=[];note('Nueva campaña iniciada como '+state.name+'. Los demás territorios son neutrales.')}
-    paint();timer=setInterval(tick,1000);save();
+    paint();const nearest=Object.keys(defs).filter(id=>!state.territories.includes(id)).sort((a,b)=>{const distance=id=>Math.min(...state.territories.map(owned=>Math.abs(defs[owned].x-defs[id].x)+Math.abs(defs[owned].y-defs[id].y)));return distance(a)-distance(b)})[0];if(nearest){$('#campaignTarget').value=nearest;selectTarget(nearest)}timer=setInterval(tick,1000);save();
   }
   function act(type,target){
     if(!state){note('Primero crea o continúa una partida.');return}
@@ -77,7 +77,7 @@
       const resistance=enemy.defense*1.15+enemy.stability*.18+enemy.industry*.12;
       const chance=Math.max(.08,Math.min(.88,.5+(power-resistance)/230));
       const roll=Math.random();
-      if(roll<chance){state.territories.push(target);state.economy=Math.min(100,state.economy+1.5);state.cash+=120;state.military=Math.max(0,state.military- Math.round(enemy.defense*.12));note('Victoria: '+enemy.name+' pasa a formar parte de tu nación.')}
+      if(roll<chance){state.territories.push(target);state.pop+=enemy.pop*.35;state.economy=Math.min(100,state.economy+1.5);state.cash+=120;state.stability=Math.max(20,state.stability-1);state.military=Math.max(0,state.military- Math.round(enemy.defense*.12));note('Victoria: '+enemy.name+' pasa a formar parte de tu nación.')}
       else{state.military=Math.max(0,state.military-Math.round(enemy.defense*.09));state.stability=Math.max(20,state.stability-3);note('La campaña en '+enemy.name+' fracasa. Reorganiza tus fuerzas.')}
     }else{
       state.cash-=cost;
