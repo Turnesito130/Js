@@ -70,7 +70,7 @@
     const lapEl=document.getElementById('lap');if(lapEl)lapEl.textContent=String(lap).padStart(2,'0');
   }
   function tick(){raf=requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);update(dt);renderer.render(scene,camera)}
-  function start(){if(!renderer)init();resize();running=true;speed=0;steer=0;distance=0;lap=1;carProgress=0;raceStartedAt=performance.now();}
+  function start(){if(!renderer)init();resize();running=true;speed=0;steer=0;distance=0;lap=1;carProgress=0;raceStartedAt=performance.now();const lapEl=document.getElementById('lap');if(lapEl)lapEl.textContent='01';const speedEl=document.getElementById('speed');if(speedEl)speedEl.textContent='000';}
   function stop(){running=false;speed=0;keys.clear()}
   function setTrack(key){if(!renderer)init();buildTrack(key)}
   document.querySelectorAll('[data-drive]').forEach(button=>{const key=button.dataset.drive;const down=e=>{e.preventDefault();keys.add(key)};const up=e=>{e.preventDefault();keys.delete(key)};button.addEventListener('pointerdown',down);button.addEventListener('pointerup',up);button.addEventListener('pointerleave',up);button.addEventListener('pointercancel',up)});\n  window.addEventListener('js:network',e=>{const m=e.detail||{};if(m.type==='racing:state'&&m.playerId&&m.payload){if(m.payload.track&&m.payload.track!==trackKey)buildTrack(m.payload.track);let item=remoteCars.get(m.playerId);if(!item){const mesh=buildCar();mesh.scale.setScalar(.92);scene.add(mesh);item={mesh};remoteCars.set(m.playerId,item)}Object.assign(item,m.payload)}if(m.type==='player:left'&&m.playerId){const item=remoteCars.get(m.playerId);if(item){scene.remove(item.mesh);remoteCars.delete(m.playerId)}}});
