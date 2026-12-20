@@ -25,6 +25,8 @@ jobs:
           ! grep -q 'MULTIJUGADOR ONLINE' index.html
       - name: Confirm single-player controls are included
         run: grep -q 'pauseConquest' index.html && grep -q 'data-territory' conquest-engine.js
+      - name: Confirm adjustable strategy clock
+        run: grep -q '1000/speedMultiplier' conquest-engine.js
       - name: Create browser ZIP
         run: |
           zip -r JS-browser-build.zip \
