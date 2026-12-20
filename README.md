@@ -1,72 +1,47 @@
 # JS — Game Universe
 
-JS is a browser-based game hub with two game modes.
+A browser game hub with two single-player games. Multiplayer is deliberately parked for a later phase and is not included in the playable browser build.
 
 ## Play on Chromebook
 
-1. Download and extract the latest **JS-browser-build** ZIP from the repository's Actions tab, or download the repository ZIP.
-2. Keep the extracted files together in one folder.
+1. Download the latest **JS-browser-build** artifact from the repository Actions page, or download the repository ZIP.
+2. Extract the ZIP and keep all files in one folder.
 3. Open `index.html` in Chrome.
-4. An internet connection is required for the Three.js library CDN and online multiplayer. The local strategy save works in the same browser profile.
+4. Racing's 3D mode loads Three.js from a CDN, so it needs internet. World Conquest runs locally and stores its save in the browser.
 
-The ZIP is a browser application, not an installer. It does not require Linux, extensions or a local development server. The game uses WebGL and adapts its rendering pixel ratio to reduce GPU load.
+No Linux, extensions, installer or local server are required. WebGL support is needed for 3D Racing. A 2D fallback remains in the app if WebGL/Three.js cannot load.
 
-## Current implementation
+## Racing
 
-### Racing
-- Three.js 3D scene with a low-poly sports car, follow camera, road loop, roadside scenery and three selectable environments.
+- Three selectable environments: coast, desert and night city.
+- Low-poly 3D GT car, follow camera, curved road, roadside scenery and responsive rendering.
 - Keyboard controls: W/↑ accelerate, S/↓ brake, A/← and D/→ steer.
-- Speed display and basic lap/time HUD.
-- Multiplayer room client can relay racing position snapshots and render remote cars after the room server is deployed.
+- Touch controls on mobile and tablet.
+- Three-lap race, speed/lap/time HUD and finish result.
+- Arcade handling, not a professional simulator or photorealistic 4K game.
 
-### World Conquest
-- Six selectable starting countries with different initial economy, industry, technology, defense, stability and population values.
-- Real-time local economy tick, income, population growth and automatic local save.
-- Investment actions: industry, research, infrastructure and defense.
-- Territorial campaigns against neutral, unclaimed countries, with abstract strength/resistance resolution and country ownership in online rooms. Neutral countries are not AI-controlled.
-- When connected to a deployed room server, country claims, shared economic ticks and validated investment actions are synchronized between players.
+## World Conquest
 
-### Multiplayer server foundation
-- Cloudflare Worker + Durable Objects source in `server/worker.js`.
-- Private room codes, WebSocket relay for racing, country claiming, server-side economy ticks, validated investment costs and room snapshots.
-- Deployment configuration in `wrangler.toml`.
+- 17 selectable countries with distinct starting economy, industry, technology, defense, stability and population.
+- Interactive atlas-style territory board with selectable countries and ownership highlighting.
+- Local real-time economy, daily income, population growth, stability and periodic national reports.
+- Investments: industry, research, infrastructure, defense and army recruitment.
+- Campaigns against neutral territories; only nearby territories can be attacked. Neutral countries are not AI-controlled.
+- Automatic local save and continue in the same browser profile.
 
-## Important setup for online play
+## Current honest limitations
 
-The multiplayer server source is in the repository but **has not been deployed**. To activate online rooms:
+- The atlas is a stylized strategic board, not a geographically precise world map with real borders.
+- Campaign resolution is an abstract strategy calculation; there are no animated armies, diplomacy, trade, alliances or AI-controlled countries.
+- Racing has arcade physics and three generated tracks; no licensed vehicles, advanced damage model or championship progression.
+- Browser saves are local to the device/browser profile.
+- Multiplayer is intentionally postponed and excluded from this browser package.
 
-1. Create a Cloudflare account and deploy this repository's Worker using Wrangler.
-2. Follow `server/README.md`.
-3. Put the deployed Worker URL in `multiplayer-config.js` as `window.JS_SERVER_URL`.
-4. Rebuild/download the ZIP and open it on each player's device.
-5. Create a room and share its code.
-
-Until this deployment is completed, room controls will correctly report that the server is pending. Local Racing and World Conquest remain available.
-
-## Limitations — not yet a commercial/AAA release
-
-- The car and environment are optimized low-poly 3D, not 4K photorealistic assets.
-- Racing has arcade movement and a looped road; it does not yet have a full vehicle physics model, AI opponents, damage, garage progression or multiple finished tracks.
-- The world map is still a schematic illustration, not a detailed geographic map with every country and border.
-- World Conquest currently has a small playable country/economy layer. Diplomacy, trade, alliances, research trees, detailed military units and a geographically accurate world map remain to be built. There are no AI-controlled countries in the current design: unclaimed countries are neutral.
-- Multiplayer code is an early foundation. Before public release it needs authentication, rate limiting, reconnection, authoritative racing validation, room cleanup, persistence rules and abuse protection.
-- Browser storage is local to each device. Shared server saves are not yet a complete account/cloud-save system.
-
-## Files
+## Main files
 
 - `index.html` — game hub and screens.
-- `styles.css` — responsive visual design.
+- `styles.css` — responsive visual design and map.
 - `app.js` — navigation and Racing HUD.
-- `racing3d.js` — Three.js driving scene.
+- `racing3d.js` — Three.js driving engine.
 - `conquest-engine.js` — local strategy simulation and save.
-- `multiplayer-config.js` / `multiplayer-client.js` — room connection.
-- `server/worker.js` — multiplayer room server.
-- `wrangler.toml` — Cloudflare deployment config.
-
-## Roadmap
-
-1. Replace the schematic world map with accurate geographic data and interactive territories.
-2. Finish the conquest layer: diplomacy, trade, alliances, deeper territory rules and country-specific events.
-3. Improve Racing physics, circuit geometry, AI and vehicle selection.
-4. Add account identity, server saves, reconnection and security hardening.
-5. Test multiplayer with several devices and profile performance on the target Chromebook.
+- `tests/smoke.test.mjs` — automated checks for the single-player build.
