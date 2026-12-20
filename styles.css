@@ -32,3 +32,8 @@
 .country-panel{max-height:none}
 @media(max-width:850px){.conquest-layout{grid-template-columns:1fr}.world-map-panel{min-height:400px}.map-art-world{min-height:380px}.country-panel{display:grid;grid-template-columns:1fr 1fr;gap:12px}.country-panel>.eyebrow,.country-panel>h3,.country-panel>label,.country-panel>select,.country-panel>.country-flag,.country-panel>h4,.country-panel>.country-description,.country-panel>.stats,.country-panel>.strategy-dashboard,.country-panel>.primary-button,.country-panel>.prototype-note{grid-column:1/-1}}
 @media(max-width:560px){.map-art-world{min-height:340px}.map-continent{font-size:6px}.territory{padding:4px 5px;min-width:30px}.territory span{font-size:14px}.territory small{font-size:6px;max-width:48px}.strategy-resources{grid-template-columns:repeat(3,1fr)}}
+
+.touch-controls{position:absolute;z-index:2;left:14px;right:14px;bottom:15px;display:none;justify-content:space-between;pointer-events:none}
+.touch-controls button{pointer-events:auto;width:48px;height:48px;border:1px solid #ffffff70;border-radius:50%;background:#081722bb;color:#f5ffff;font-size:17px;touch-action:none;backdrop-filter:blur(8px)}
+.touch-controls button:active{background:#76e2df;color:#061216}
+@media(hover:none),(max-width:760px){.touch-controls{display:flex}.race-stage{min-height:360px}.race-hud{top:12px;left:12px;right:12px}.race-hud strong{font-size:22px}}
