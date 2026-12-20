@@ -60,3 +60,12 @@ test('Racing catalogue contains real, sourced supercars and hypercars with hones
   assert.ok(app.includes('renderCarCatalog'));
   assert.ok(racing.includes('function setCar(id)'));
 });
+
+
+test('Racing offers offline AI opponents with selectable grid size and difficulty', () => {
+  assert.ok(html.includes('id="botCount"'));
+  assert.ok(html.includes('id="botDifficulty"'));
+  assert.ok(racing.includes('function setupBots()'));
+  assert.ok(racing.includes('bot.progress='));
+  assert.ok(racing.includes('botDifficulty'));
+});
