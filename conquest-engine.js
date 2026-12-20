@@ -90,7 +90,8 @@
     paint();save();
   }
   document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action,$('#campaignTarget')?.value)));
-  $('#campaignTarget')?.addEventListener('change',e=>selectTarget(e.target.value));\n  $('#countrySelect')?.addEventListener('change',e=>{const d=defs[e.target.value];if(!d)return;$('#countryFlag').textContent=d.flag;$('#countryName').textContent=d.name.toUpperCase();$('#countryDescription').textContent=d.region+' · '+d.pop.toLocaleString('es-ES')+' millones de habitantes. Elige esta nación para comenzar.';const vals={ECONOMÍA:d.economy,INDUSTRIA:d.industry,TECNOLOGÍA:d.tech,DEFENSA:d.defense};$('#countryStats').innerHTML=Object.entries(vals).map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b><i style=\"--v:'+v+'%\"></i></div>').join('')});
+  $('#campaignTarget')?.addEventListener('change',e=>selectTarget(e.target.value));
+  $('#countrySelect')?.addEventListener('change',e=>{const d=defs[e.target.value];if(!d)return;$('#countryFlag').textContent=d.flag;$('#countryName').textContent=d.name.toUpperCase();$('#countryDescription').textContent=d.region+' · '+d.pop.toLocaleString('es-ES')+' millones de habitantes. Elige esta nación para comenzar.';const vals={ECONOMÍA:d.economy,INDUSTRIA:d.industry,TECNOLOGÍA:d.tech,DEFENSA:d.defense};$('#countryStats').innerHTML=Object.entries(vals).map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b><i style=\"--v:'+v+'%\"></i></div>').join('')});
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('js-world-conquest-v2')||'null')}catch(e){return null}})();
   const options=Object.entries(defs).map(([id,c])=>'<option value="'+id+'">'+c.flag+' '+c.name+'</option>').join('');
   $('#countrySelect').innerHTML=options;$('#campaignTarget').innerHTML=options;
