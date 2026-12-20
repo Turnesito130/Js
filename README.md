@@ -15,7 +15,7 @@ No Linux, extensions, installer or local server are required. WebGL support is n
 
 - Three selectable environments: coast, desert and night city.
 - Garage with real supercars and hypercars, sourced manufacturer specifications and links to original technical sheets.
-- First catalogue: Ferrari 296 GTB, Lamborghini Revuelto, Mercedes-AMG ONE, Porsche 911 GT3 RS, Rimac Nevera, Bugatti Tourbillon, Koenigsegg Jesko Absolut and Pagani Utopia Roadster.
+- First catalogue: Ferrari 296 GTB, Lamborghini Revuelto and Aventador SVJ, Mercedes-AMG ONE, Porsche 911 GT3 RS and 918 Spyder, Rimac Nevera, Bugatti Tourbillon and Chiron Super Sport, Koenigsegg Jesko Absolut, McLaren P1 and Pagani Utopia Roadster.
 - Selected car changes the paint and the arcade acceleration/top-speed settings when published figures are available. Missing figures remain explicitly unavailable.
 - Low-poly generic 3D car body for now (not a faithful licensed 3D model of each named vehicle), follow camera, curved road, roadside scenery and responsive rendering.
 - Keyboard controls: W/↑ accelerate, S/↓ brake, A/← and D/→ steer.
