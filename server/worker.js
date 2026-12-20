@@ -53,7 +53,7 @@ export class GameRoom {
     if(m.type==="conquest:action"){
       const world=await this.getWorld(),id=world.players[playerId],country=id&&world.countries[id];
       if(!country){this.send(playerId,{type:"error",message:"Elige un país antes de actuar"});return}
-      const action=m.payload?.action,cost=COSTS[action];if(!cost){this.send(playerId,{type:"error",message:"Acción desconocida"});return}
+      const action=m.payload?.action,cost=Object.hasOwn(COSTS,action)?COSTS[action]:0;if(!cost){this.send(playerId,{type:"error",message:"Acción desconocida"});return}
       if(country.cash<cost){this.send(playerId,{type:"error",message:"Fondos insuficientes"});return}
       country.cash-=cost;
       if(action==="industry"){country.industry=Math.min(100,country.industry+5);country.economy=Math.min(100,country.economy+1)}
@@ -62,7 +62,7 @@ export class GameRoom {
       if(action==="defense")country.defense=Math.min(100,country.defense+4);
       if(action==="campaign"){
         const target=m.payload?.targetCountryId,enemy=world.countries[target];
-        if(!enemy||target===id||world.owners[target]){country.cash+=cost;this.send(playerId,{type:"error",message:"El país objetivo no está disponible"});return}
+        if(!Object.hasOwn(world.countries,target)||!enemy||target===id||world.owners[target]){country.cash+=cost;this.send(playerId,{type:"error",message:"El país objetivo no está disponible"});return}
         const power=country.defense+country.tech*.35+country.industry*.15,resistance=enemy.defense+enemy.stability*.2;
         const chance=Math.max(.1,Math.min(.9,(power-resistance+35)/70));
         if(Math.random()<chance){world.owners[target]=playerId;country.territory.push(enemy.name);country.economy=Math.min(100,country.economy+2);country.cash+=100;}
