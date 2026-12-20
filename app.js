@@ -53,14 +53,7 @@
   function renderCountry(id){const c=countries[id];$('#countryFlag').textContent=c.flag;$('#countryName').textContent=c.name;$('#countryDescription').textContent=c.desc;$('#countryStats').innerHTML=Object.entries(c.stats).map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b><i style="--v:'+v+'%"></i></div>').join('')}
   $('#countrySelect').addEventListener('change',e=>renderCountry(e.target.value));renderCountry('usa');
   function stopSimulation(){if(simTimer)clearInterval(simTimer);simTimer=null}
-  $('#startConquest').addEventListener('click',()=>{
-    const id=$('#countrySelect').value,c=countries[id];const save={country:id,year:simYear,updatedAt:Date.now()};
-    try{localStorage.setItem('js-conquest-save',JSON.stringify(save))}catch(e){}
-    $('#conquestMessage').textContent='Partida local iniciada con '+c.name+'. Tu progreso se guarda en este navegador. El multijugador online se incorporará en una siguiente fase.';
-    $('#simStatus').textContent='SIMULACIÓN ACTIVA · '+c.name;stopSimulation();simTimer=setInterval(()=>{simYear++;$('#worldYear').textContent='AÑO '+simYear;const old=JSON.parse(localStorage.getItem('js-conquest-save')||'{}');localStorage.setItem('js-conquest-save',JSON.stringify({...old,year:simYear,updatedAt:Date.now()}))},5000);
-    const old=localStorage.getItem('js-conquest-save');if(old){try{const data=JSON.parse(old);if(data.country==id&&data.year>2026)simYear=data.year}catch(e){}}
-    $('#worldYear').textContent='AÑO '+simYear;
-  });
+  $('#startConquest').addEventListener('click',()=>{if(window.JSConquestEngine)window.JSConquestEngine.start($('#countrySelect').value);else $('#conquestMessage').textContent='El motor de estrategia no se ha cargado.';});
   try{const saved=JSON.parse(localStorage.getItem('js-conquest-save')||'null');if(saved&&countries[saved.country]){simYear=saved.year||2026;$('#countrySelect').value=saved.country;renderCountry(saved.country);$('#conquestMessage').textContent='Guardado local encontrado: '+countries[saved.country].name+' · Año '+simYear+'. Pulsa CREAR PARTIDA para continuar la simulación.';$('#worldYear').textContent='AÑO '+simYear}}catch(e){}
   resizeCanvas();
 })();
