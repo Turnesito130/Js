@@ -35,3 +35,11 @@ test('both games keep local save and race completion behavior', () => {
   assert.ok(engine.includes('setInterval(tick,1000)'));
   assert.ok(racing.includes('raceStartedAt'));
 });
+
+test('World Conquest supports pausing, speed control and starting a fresh campaign', () => {
+  assert.ok(engine.includes('function togglePause()'));
+  assert.ok(engine.includes('function setSpeed(value)'));
+  assert.ok(html.includes('id="pauseConquest"'));
+  assert.ok(html.includes('id="gameSpeed"'));
+  assert.ok(html.includes('id="newConquest"'));
+});
