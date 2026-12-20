@@ -15,7 +15,7 @@
   function showScreen(name){
     currentScreen=name; intro.classList.toggle('hidden',name!=='home'); racing.classList.toggle('hidden',name!=='racing'); conquest.classList.toggle('hidden',name!=='conquest');
     if(name!=='racing') stopRace();
-    if(name!=='conquest') stopSimulation();
+    if(name!=='conquest'){stopSimulation();window.JSConquestEngine?.stop?.();}
     window.scrollTo({top:0,behavior:'smooth'});
     if(name==='racing') resizeCanvas();
   }
@@ -47,7 +47,7 @@
   }
   function raceLoop(t){if(!raceRunning)return;raceElapsed=t-raceStart;$('#raceTime').textContent=(raceElapsed/60000|0).toString().padStart(2,'0')+':'+((raceElapsed/1000|0)%60).toString().padStart(2,'0')+'.'+((raceElapsed%1000/100)|0);if(!window.JSRacing3D?.ready)drawRace(16);raceFrame=requestAnimationFrame(raceLoop)}
   function startRace(){raceRunning=true;speed=0;steer=0;raceElapsed=0;raceStart=performance.now();lastFrame=raceStart;$('#raceOverlay').classList.add('hidden');if(window.JSRacing3D?.ready)window.JSRacing3D.start();cancelAnimationFrame(raceFrame);raceFrame=requestAnimationFrame(raceLoop)}
-  function stopRace(){raceRunning=false;cancelAnimationFrame(raceFrame);if(window.JSRacing3D?.ready)window.JSRacing3D.stop()}
+  function stopRace(){raceRunning=false;cancelAnimationFrame(raceFrame);if(window.JSRacing3D?.ready)window.JSRacing3D.stop();$('#raceOverlay')?.classList.remove('hidden')}
   $('#startRace').addEventListener('click',startRace);$('#trackSelect').addEventListener('change',()=>{if(window.JSRacing3D?.ready)window.JSRacing3D.setTrack($('#trackSelect').value);else drawRace(0)});window.addEventListener('resize',resizeCanvas);if(window.ResizeObserver)new ResizeObserver(resizeCanvas).observe(canvas);
 
   function renderCountry(id){const c=countries[id];$('#countryFlag').textContent=c.flag;$('#countryName').textContent=c.name;$('#countryDescription').textContent=c.desc;$('#countryStats').innerHTML=Object.entries(c.stats).map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b><i style="--v:'+v+'%"></i></div>').join('')}
