@@ -41,7 +41,7 @@
     else{const d=defs[country]||defs.usa;state={...d,id:country,territory:[...d.territory],cash:d.cash};day=1;log=[];note('Has iniciado una nueva partida con '+state.name+'.')}
     paint();if(window.JSNet?.connected){window.JSNet.send('conquest:select',{countryId:country});}else timer=setInterval(tick,1000);save();
   }
-  function act(type){
+  function act(type,target){
     if(!state){note('Primero crea o continúa una partida.');return}
     if(window.JSNet?.connected){window.JSNet.send('conquest:action',{action:type,targetCountryId:target});note('Acción enviada al servidor de la partida.');return}
     const cost=costs[type];if(!cost)return;if(state.cash<cost){note('Fondos insuficientes para esta acción.');return}
