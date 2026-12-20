@@ -6,8 +6,8 @@ const COUNTRY_BASE = {
   uk:{name:"Reino Unido",flag:"🇬🇧",cash:840,pop:68,economy:84,industry:72,tech:87,defense:82,stability:79,territory:["Reino Unido"]},
   france:{name:"Francia",flag:"🇫🇷",cash:820,pop:68,economy:82,industry:81,tech:85,defense:84,stability:81,territory:["Francia"]}
 };
-const COSTS={industry:180,research:150,infrastructure:130,defense:160};
-function freshWorld(){return {day:1,players:{},countries:Object.fromEntries(Object.entries(COUNTRY_BASE).map(([id,c])=>[id,{...c,id,territory:[...c.territory]}])),updatedAt:Date.now()};}
+const COSTS={industry:180,research:150,infrastructure:130,defense:160,campaign:250};
+function freshWorld(){return {day:1,players:{},owners:{},countries:Object.fromEntries(Object.entries(COUNTRY_BASE).map(([id,c])=>[id,{...c,id,territory:[...c.territory]}])),updatedAt:Date.now()};}
 export default {
   async fetch(request, env) {
     const url=new URL(request.url);
@@ -40,9 +40,9 @@ export class GameRoom {
     if(m.type==="racing:state"){this.broadcast({type:m.type,playerId,payload:m.payload||{},sentAt:Date.now()},playerId);return}
     if(m.type==="conquest:select"){
       const id=m.payload?.countryId;if(!Object.hasOwn(COUNTRY_BASE,id)){this.send(playerId,{type:"error",message:"País no válido"});return}
-      const world=await this.getWorld(),owner=Object.entries(world.players).find(([pid,cid])=>cid===id&&pid!==playerId);
-      if(owner){this.send(playerId,{type:"error",message:"Ese país ya lo controla otro jugador"});return}
-      world.players[playerId]=id;world.updatedAt=Date.now();await this.ctx.storage.put("world",world);this.broadcast({type:"conquest:state",payload:world});return;
+      const world=await this.getWorld(),owner=world.owners[id];
+      if(owner&&owner!==playerId){this.send(playerId,{type:"error",message:"Ese país ya lo controla otro jugador"});return}
+      world.players[playerId]=id;world.owners[id]=playerId;world.updatedAt=Date.now();await this.ctx.storage.put("world",world);this.broadcast({type:"conquest:state",payload:world});return;
     }
     if(m.type==="conquest:action"){
       const world=await this.getWorld(),id=world.players[playerId],country=id&&world.countries[id];
