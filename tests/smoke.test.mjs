@@ -68,4 +68,6 @@ test('Racing offers offline AI opponents with selectable grid size and difficult
   assert.ok(racing.includes('function setupBots()'));
   assert.ok(racing.includes('bot.progress='));
   assert.ok(racing.includes('botDifficulty'));
+  assert.ok(app.includes('Offline 2D fallback'));
+  assert.ok(app.includes('if(roadOffset>=900)'));
 });
