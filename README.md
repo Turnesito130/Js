@@ -1,6 +1,6 @@
 # JS — Game Universe
 
-A browser game hub with two single-player games. Multiplayer is deliberately parked for a later phase and is not included in the playable browser build. This build focuses on local play, touch support and persistent strategy saves.
+A browser game hub with two games. Racing now includes local AI opponents that run on-device without a network connection. Same-Wi-Fi multiplayer remains a later milestone and is not included yet.
 
 ## Play on Chromebook
 
@@ -20,6 +20,7 @@ No Linux, extensions, installer or local server are required. WebGL support is n
 - Low-poly generic 3D car body for now (not a faithful licensed 3D model of each named vehicle), follow camera, curved road, roadside scenery and responsive rendering.
 - Keyboard controls: W/↑ accelerate, S/↓ brake, A/← and D/→ steer.
 - Touch controls on mobile and tablet.
+- Offline bot races: choose 0, 3, 5, 7 or 11 AI opponents and easy/normal/hard pace. Bots follow the circuit locally; no Internet or server is needed.
 - Three-lap race, speed/lap/time HUD and finish result.
 - Arcade handling, not a professional simulator or photorealistic 4K game.
 
@@ -38,7 +39,7 @@ No Linux, extensions, installer or local server are required. WebGL support is n
 - Campaign resolution is an abstract strategy calculation; there are no animated armies, diplomacy, trade, alliances or AI-controlled countries.
 - Racing has arcade physics and three generated tracks. The current garage uses real technical data, but the 3D body is still a generic low-poly placeholder rather than a model-accurate vehicle; there is no advanced damage model or championship progression.
 - Browser saves are local to the device/browser profile.
-- Multiplayer is intentionally postponed and excluded from this browser package.
+- Same-Wi-Fi multiplayer rooms are not implemented yet. Offline AI races work without Internet; LAN multiplayer is a separate next milestone.
 
 ## Main files
 
