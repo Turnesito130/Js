@@ -54,6 +54,14 @@ export class GameRoom {
       if(action==="research")country.tech=Math.min(100,country.tech+5);
       if(action==="infrastructure"){country.economy=Math.min(100,country.economy+3);country.stability=Math.min(100,country.stability+2)}
       if(action==="defense")country.defense=Math.min(100,country.defense+4);
+      if(action==="campaign"){
+        const target=m.payload?.targetCountryId,enemy=world.countries[target];
+        if(!enemy||target===id||world.owners[target]){country.cash+=cost;this.send(playerId,{type:"error",message:"El país objetivo no está disponible"});return}
+        const power=country.defense+country.tech*.35+country.industry*.15,resistance=enemy.defense+enemy.stability*.2;
+        const chance=Math.max(.1,Math.min(.9,(power-resistance+35)/70));
+        if(Math.random()<chance){world.owners[target]=playerId;country.territory.push(enemy.name);country.economy=Math.min(100,country.economy+2);country.cash+=100;}
+        else country.stability=Math.max(0,country.stability-4);
+      }
       world.updatedAt=Date.now();await this.ctx.storage.put("world",world);this.broadcast({type:"conquest:state",payload:world});return;
     }
     if(m.type==="chat"){
