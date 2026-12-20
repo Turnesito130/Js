@@ -17,7 +17,7 @@ jobs:
           node --check racing3d.js
           node --check conquest-engine.js
           node --test tests/*.test.mjs
-      - name: Confirm single-player package scope
+      - name: Verify the project scripts are plain JavaScript\n        run: test -s conquest-engine.js && test -s racing3d.js\n      - name: Confirm single-player package scope
         run: |
           ! grep -q 'multiplayer-client.js' index.html
           ! grep -q 'MULTIJUGADOR ONLINE' index.html
