@@ -14,7 +14,10 @@ No Linux, extensions, installer or local server are required. WebGL support is n
 ## Racing
 
 - Three selectable environments: coast, desert and night city.
-- Low-poly 3D GT car, follow camera, curved road, roadside scenery and responsive rendering.
+- Garage with real supercars and hypercars, sourced manufacturer specifications and links to original technical sheets.
+- First catalogue: Ferrari 296 GTB, Lamborghini Revuelto, Mercedes-AMG ONE, Porsche 911 GT3 RS, Rimac Nevera, Bugatti Tourbillon, Koenigsegg Jesko Absolut and Pagani Utopia Roadster.
+- Selected car changes the paint and the arcade acceleration/top-speed settings when published figures are available. Missing figures remain explicitly unavailable.
+- Low-poly generic 3D car body for now (not a faithful licensed 3D model of each named vehicle), follow camera, curved road, roadside scenery and responsive rendering.
 - Keyboard controls: W/↑ accelerate, S/↓ brake, A/← and D/→ steer.
 - Touch controls on mobile and tablet.
 - Three-lap race, speed/lap/time HUD and finish result.
@@ -33,7 +36,7 @@ No Linux, extensions, installer or local server are required. WebGL support is n
 
 - The atlas is a stylized strategic board, not a geographically precise world map with real borders.
 - Campaign resolution is an abstract strategy calculation; there are no animated armies, diplomacy, trade, alliances or AI-controlled countries.
-- Racing has arcade physics and three generated tracks; no licensed vehicles, advanced damage model or championship progression.
+- Racing has arcade physics and three generated tracks. The current garage uses real technical data, but the 3D body is still a generic low-poly placeholder rather than a model-accurate vehicle; there is no advanced damage model or championship progression.
 - Browser saves are local to the device/browser profile.
 - Multiplayer is intentionally postponed and excluded from this browser package.
 
@@ -42,6 +45,7 @@ No Linux, extensions, installer or local server are required. WebGL support is n
 - `index.html` — game hub and screens.
 - `styles.css` — responsive visual design and map.
 - `app.js` — navigation and Racing HUD.
+- `cars.js` — sourced real-car catalogue and technical data.
 - `racing3d.js` — Three.js driving engine.
 - `conquest-engine.js` — local strategy simulation and save.
 - `tests/smoke.test.mjs` — automated checks for the single-player build.
