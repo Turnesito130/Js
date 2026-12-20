@@ -2,7 +2,7 @@
   const $ = (s) => document.querySelector(s);
   const intro = $('#intro'), racing = $('#racingScreen'), conquest = $('#conquestScreen');
   const picker = $('#worldPicker'), progress = $('#pickerProgress');
-  let activeWorld = 0, currentScreen = 'home', raceRunning = false, raceFrame = 0, raceStart = 0, raceElapsed = 0, speed = 0, steer = 0, roadOffset = 0, lastFrame = 0, simTimer = null, simYear = 2026;
+  let selectedCar = null, activeWorld = 0, currentScreen = 'home', raceRunning = false, raceFrame = 0, raceStart = 0, raceElapsed = 0, speed = 0, steer = 0, roadOffset = 0, lastFrame = 0, simTimer = null, simYear = 2026;
   const keys = new Set();
   const countries = {
     usa:{name:'ESTADOS UNIDOS',flag:'🇺🇸',desc:'Potencia económica y tecnológica con gran capacidad logística.',stats:{ECONOMÍA:92,INDUSTRIA:88,TECNOLOGÍA:94,DEFENSA:90}},
@@ -50,6 +50,33 @@
   function stopRace(){raceRunning=false;cancelAnimationFrame(raceFrame);if(window.JSRacing3D?.ready)window.JSRacing3D.stop();$('#raceOverlay')?.classList.remove('hidden')}
   $('#startRace').addEventListener('click',startRace);
   window.addEventListener('js:race-finished',e=>{raceRunning=false;cancelAnimationFrame(raceFrame);const ms=e.detail?.elapsed??raceElapsed;const time=(ms/60000|0).toString().padStart(2,'0')+':'+((ms/1000|0)%60).toString().padStart(2,'0')+'.'+((ms%1000/100)|0);$('#raceOverlay').classList.remove('hidden');$('#raceOverlay').querySelector('h3').innerHTML='RACE<br>COMPLETE';$('#raceOverlay').querySelector('.eyebrow').textContent='¡HAS TERMINADO! · '+time;$('#startRace').innerHTML='VOLVER A CORRER <span>↗</span>'});$('#trackSelect').addEventListener('change',()=>{if(window.JSRacing3D?.ready)window.JSRacing3D.setTrack($('#trackSelect').value);else drawRace(0)});window.addEventListener('resize',resizeCanvas);if(window.ResizeObserver)new ResizeObserver(resizeCanvas).observe(canvas);
+
+  function renderCarCatalog(){
+    const select=$('#carSelect'), specs=$('#carSpecs');
+    if(!select||!window.JSCars)return;
+    select.innerHTML=window.JSCars.map(c=>'<option value="'+c.id+'">'+c.brand+' '+c.model+' ('+c.year+')</option>').join('');
+    function showCar(){
+      selectedCar=window.JSCars.find(c=>c.id===select.value)||window.JSCars[0];
+      $('#selectedCarName').textContent=selectedCar.brand+' '+selectedCar.model;
+      $('#selectedCarClass').textContent=selectedCar.type.toUpperCase()+' · '+selectedCar.drive;
+      const rows=[
+        ['POTENCIA',selectedCar.power?selectedCar.power.toLocaleString('es-ES')+' CV':'Sin dato'],
+        ['PAR MOTOR',selectedCar.torque?selectedCar.torque.toLocaleString('es-ES')+' Nm':'Sin dato'],
+        ['PESO',selectedCar.weight?selectedCar.weight.toLocaleString('es-ES')+' kg':'Sin dato'],
+        ['0–100 KM/H',selectedCar.zero100?selectedCar.zero100+' s':'Sin dato oficial'],
+        ['0–200 KM/H',selectedCar.zero200?selectedCar.zero200+' s':'Sin dato oficial'],
+        ['0–300 KM/H',selectedCar.zero300?selectedCar.zero300+' s':'Sin dato oficial'],
+        ['VELOCIDAD MÁX.',selectedCar.topSpeed?(selectedCar.topSpeed===330?'>330 km/h':selectedCar.topSpeed+' km/h'):'No publicada'],
+        ['FRENADA',selectedCar.braking||'Sin medición comparable'],
+        ['MOTOR',selectedCar.engine],['TRACCIÓN',selectedCar.drive],['CAMBIO',selectedCar.gearbox]
+      ];
+      specs.innerHTML=rows.map(([k,v])=>'<div class="car-spec"><small>'+k+'</small><b>'+v+'</b></div>').join('');
+      $('#carSource').innerHTML='Fuente: <a href="'+selectedCar.source+'" target="_blank" rel="noopener">'+selectedCar.sourceLabel+'</a>. Los campos sin dato no se inventan.';
+      if(window.JSRacing3D?.setCar)window.JSRacing3D.setCar(selectedCar.id);
+    }
+    select.addEventListener('change',showCar);showCar();
+  }
+  renderCarCatalog();
 
   function renderCountry(id){const c=countries[id];if(!c)return;$('#countryFlag').textContent=c.flag;$('#countryName').textContent=c.name;$('#countryDescription').textContent=c.desc;$('#countryStats').innerHTML=Object.entries(c.stats).map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b><i style="--v:'+v+'%"></i></div>').join('')}
   $('#countrySelect').addEventListener('change',e=>renderCountry(e.target.value));renderCountry('usa');
