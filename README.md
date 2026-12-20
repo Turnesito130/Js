@@ -23,7 +23,7 @@ The ZIP is a browser application, not an installer. It does not require Linux, e
 - Six selectable starting countries with different initial economy, industry, technology, defense, stability and population values.
 - Real-time local economy tick, income, population growth and automatic local save.
 - Investment actions: industry, research, infrastructure and defense.
-- Territorial campaigns against unclaimed countries, with abstract strength/resistance resolution and country ownership in online rooms.
+- Territorial campaigns against neutral, unclaimed countries, with abstract strength/resistance resolution and country ownership in online rooms. Neutral countries are not AI-controlled.
 - When connected to a deployed room server, country claims, shared economic ticks and validated investment actions are synchronized between players.
 
 ### Multiplayer server foundation
@@ -48,7 +48,7 @@ Until this deployment is completed, room controls will correctly report that the
 - The car and environment are optimized low-poly 3D, not 4K photorealistic assets.
 - Racing has arcade movement and a looped road; it does not yet have a full vehicle physics model, AI opponents, damage, garage progression or multiple finished tracks.
 - The world map is still a schematic illustration, not a detailed geographic map with every country and border.
-- World Conquest currently has a small playable country/economy layer. Diplomacy, trade, alliances, research trees, detailed military units, territorial campaigns and a full AI world simulation remain to be built.
+- World Conquest currently has a small playable country/economy layer. Diplomacy, trade, alliances, research trees, detailed military units and a geographically accurate world map remain to be built. There are no AI-controlled countries in the current design: unclaimed countries are neutral.
 - Multiplayer code is an early foundation. Before public release it needs authentication, rate limiting, reconnection, authoritative racing validation, room cleanup, persistence rules and abuse protection.
 - Browser storage is local to each device. Shared server saves are not yet a complete account/cloud-save system.
 
@@ -66,7 +66,7 @@ Until this deployment is completed, room controls will correctly report that the
 ## Roadmap
 
 1. Replace the schematic world map with accurate geographic data and interactive territories.
-2. Finish the conquest layer: diplomacy, trade, alliances, AI nations and territory campaigns.
+2. Finish the conquest layer: diplomacy, trade, alliances, deeper territory rules and country-specific events.
 3. Improve Racing physics, circuit geometry, AI and vehicle selection.
 4. Add account identity, server saves, reconnection and security hardening.
 5. Test multiplayer with several devices and profile performance on the target Chromebook.
