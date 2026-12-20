@@ -4,7 +4,7 @@
   const THREE=window.THREE, host=document.getElementById('threeStage');
   if(!host) return;
   let renderer,scene,camera,car,road,clock,raf=0,running=false,speed=0,steer=0,distance=0,lap=1,netClock=0,raceStartedAt=0;const remoteCars=new Map();
-  const keys=new Set();let trackKey='coast',curve,roadLength=0,carProgress=0;
+  const keys=new Set();let selectedCarSpec=window.JSCars?.[0]||null;let trackKey='coast',curve,roadLength=0,carProgress=0;
   const presets={
     coast:{sky:0x9ab9c5,ground:0x31534a,road:0x303940,accent:0x6edbd3,side:0x557c70,curve:[[-55,0,0],[-35,0,-85],[25,0,-145],[75,0,-75],[35,0,5],[-25,0,90]]},
     desert:{sky:0xd9a77a,ground:0x9b704d,road:0x39383a,accent:0xf0c27b,side:0xb78a5a,curve:[[-55,0,0],[-75,0,-90],[-5,0,-155],[75,0,-110],[60,0,-20],[0,0,65]]},
@@ -12,8 +12,8 @@
   };
   function material(color,roughness=.8,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
   function buildCar(){
-    const g=new THREE.Group(),paint=material(0x20c8c4,.28,.55),glass=material(0x142b3a,.16,.5),rubber=material(0x080b0f),light= new THREE.MeshBasicMaterial({color:0xffffff});
-    const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.55,4.2),paint);body.position.y=.72;g.add(body);
+    const g=new THREE.Group(),paint=material(selectedCarSpec?.paint||0x20c8c4,.28,.55),glass=material(0x142b3a,.16,.5),rubber=material(0x080b0f),light= new THREE.MeshBasicMaterial({color:0xffffff});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.55,4.2),paint);body.position.y=.72;g.add(body);g.userData.paint=paint;
     const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.55,.62,1.9),glass);cabin.position.set(0,1.22,-.25);g.add(cabin);
     const hood=new THREE.Mesh(new THREE.BoxGeometry(1.85,.18,1.15),paint);hood.position.set(0,.98,1.28);g.add(hood);
     for(const x of [-1,1])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,20),rubber);w.rotation.z=Math.PI/2;w.position.set(x*1.04,.48,z);g.add(w)}
@@ -57,7 +57,7 @@
   function update(dt){
     if(!running)return;
     const throttle=keys.has('arrowup')||keys.has('w'),brake=keys.has('arrowdown')||keys.has('s'),left=keys.has('arrowleft')||keys.has('a'),right=keys.has('arrowright')||keys.has('d');
-    speed=THREE.MathUtils.clamp(speed+(throttle?39:brake?-82:-13)*dt,0,78);
+    const accel=selectedCarSpec?.zero100?THREE.MathUtils.clamp((27.7778/selectedCarSpec.zero100)*1.15,5,16):8.5;const maxSpeed=(selectedCarSpec?.topSpeed||320)/3.6;speed=THREE.MathUtils.clamp(speed+(throttle?accel:brake?-24:-5.5)*dt,0,maxSpeed);
     steer=THREE.MathUtils.damp(steer,(right?1:left?-1:0),5,dt);
     carProgress=(carProgress+speed*dt/roadLength)%1;distance+=speed*dt;
     const p=curve.getPointAt(carProgress),t=curve.getTangentAt(carProgress),side=new THREE.Vector3(-t.z,0,t.x).normalize();
@@ -73,8 +73,9 @@
   function start(){if(!renderer)init();resize();running=true;speed=0;steer=0;distance=0;lap=1;carProgress=0;raceStartedAt=performance.now();const lapEl=document.getElementById('lap');if(lapEl)lapEl.textContent='01';const speedEl=document.getElementById('speed');if(speedEl)speedEl.textContent='000';}
   function stop(){running=false;speed=0;keys.clear()}
   function setTrack(key){if(!renderer)init();buildTrack(key)}
+  function setCar(id){selectedCarSpec=window.JSCars?.find(c=>c.id===id)||window.JSCars?.[0]||null;if(car&&selectedCarSpec?.paint)car.userData.paint?.color.setHex(selectedCarSpec.paint);}
   document.querySelectorAll('[data-drive]').forEach(button=>{const key=button.dataset.drive;const down=e=>{e.preventDefault();keys.add(key)};const up=e=>{e.preventDefault();keys.delete(key)};button.addEventListener('pointerdown',down);button.addEventListener('pointerup',up);button.addEventListener('pointerleave',up);button.addEventListener('pointercancel',up)});
   window.addEventListener('js:network',e=>{const m=e.detail||{};if(m.type==='racing:state'&&m.playerId&&m.payload){if(m.payload.track&&m.payload.track!==trackKey)buildTrack(m.payload.track);let item=remoteCars.get(m.playerId);if(!item){const mesh=buildCar();mesh.scale.setScalar(.92);scene.add(mesh);item={mesh};remoteCars.set(m.playerId,item)}Object.assign(item,m.payload)}if(m.type==='player:left'&&m.playerId){const item=remoteCars.get(m.playerId);if(item){scene.remove(item.mesh);remoteCars.delete(m.playerId)}}});
-  window.JSRacing3D={start,stop,setTrack,get ready(){return !!renderer}};
+  window.JSRacing3D={start,stop,setTrack,setCar,get ready(){return !!renderer}};
   init();
 })();
