@@ -10,7 +10,7 @@
     uk:{name:'Reino Unido',flag:'🇬🇧',cash:840,pop:68,economy:84,industry:72,tech:87,defense:82,stability:79,territory:['Reino Unido']},
     france:{name:'Francia',flag:'🇫🇷',cash:820,pop:68,economy:82,industry:81,tech:85,defense:84,stability:81,territory:['Francia']}
   };
-  const costs={industry:180,research:150,infrastructure:130,defense:160};
+  const costs={industry:180,research:150,infrastructure:130,defense:160,campaign:250};
   let state=null,timer=null,day=1,log=[];
   const fmt=n=>Math.round(n).toLocaleString('es-ES');
   function save(){if(!state)return;const data={version:1,day,state,log:log.slice(-8),savedAt:Date.now()};try{localStorage.setItem('js-world-conquest-v1',JSON.stringify(data))}catch(e){note('No se pudo guardar en este navegador.')}}
@@ -43,16 +43,17 @@
   }
   function act(type){
     if(!state){note('Primero crea o continúa una partida.');return}
-    if(window.JSNet?.connected){window.JSNet.send('conquest:action',{action:type});note('Acción enviada al servidor de la partida.');return}
+    if(window.JSNet?.connected){window.JSNet.send('conquest:action',{action:type,targetCountryId:target});note('Acción enviada al servidor de la partida.');return}
     const cost=costs[type];if(!cost)return;if(state.cash<cost){note('Fondos insuficientes para esta acción.');return}
     state.cash-=cost;
     if(type==='industry'){state.industry=Math.min(100,state.industry+5);state.economy=Math.min(100,state.economy+1);note('Inversión industrial completada.')}
     if(type==='research'){state.tech=Math.min(100,state.tech+5);note('Nuevo avance de investigación.')}
     if(type==='infrastructure'){state.economy=Math.min(100,state.economy+3);state.stability=Math.min(100,state.stability+2);note('Infraestructuras nacionales mejoradas.')}
     if(type==='defense'){state.defense=Math.min(100,state.defense+4);note('Capacidad defensiva reforzada.')}
+    if(type==='campaign'){const enemy=defs[target];if(!enemy||target===state.id||state.territory.includes(enemy.name)){state.cash+=cost;note('Objetivo no disponible. Se ha devuelto el coste.')}else{const power=state.defense+state.tech*.35+state.industry*.15,resistance=enemy.defense+enemy.stability*.2,chance=Math.max(.1,Math.min(.9,(power-resistance+35)/70));if(Math.random()<chance){state.territory.push(enemy.name);state.economy=Math.min(100,state.economy+2);state.cash+=100;note('Campaña exitosa: '+enemy.name+' se incorpora a tu territorio.')}else{state.stability=Math.max(0,state.stability-4);note('La campaña sobre '+enemy.name+' ha fracasado.')}}}
     paint();save();
   }
-  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action)));
+  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action,$('#campaignTarget')?.value)));
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('js-world-conquest-v1')||'null')}catch(e){return null}})();
   if(saved&&saved.state&&defs[saved.state.id]){$('#countrySelect').value=saved.state.id;$('#countryFlag').textContent=saved.state.flag;$('#countryName').textContent=saved.state.name.toUpperCase();$('#conquestMessage').textContent='Existe una partida guardada de '+saved.state.name+'. Pulsa CONTINUAR para reanudarla.'}
   window.addEventListener('js:welcome',e=>{if(state&&window.JSNet?.connected)window.JSNet.send('conquest:select',{countryId:state.id})});
