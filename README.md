@@ -7,7 +7,7 @@ A browser game hub with two games. Racing now includes local AI opponents that r
 1. Download the latest **JS-browser-build** artifact from the repository Actions page, or download the repository ZIP.
 2. Extract the ZIP and keep all files in one folder.
 3. Open `index.html` in Chrome.
-4. Racing's 3D mode loads Three.js from a CDN, so it needs internet. World Conquest runs locally and stores its save in the browser.
+4. Racing can run offline in its 2D fallback with AI rivals and three-lap races. Enhanced 3D mode loads Three.js from a CDN and needs internet unless the library is bundled locally. World Conquest runs locally and stores its save in the browser.
 
 No Linux, extensions, installer or local server are required. WebGL support is needed for 3D Racing. A 2D fallback remains in the app if WebGL/Three.js cannot load.
 
@@ -20,7 +20,7 @@ No Linux, extensions, installer or local server are required. WebGL support is n
 - Low-poly generic 3D car body for now (not a faithful licensed 3D model of each named vehicle), follow camera, curved road, roadside scenery and responsive rendering.
 - Keyboard controls: W/↑ accelerate, S/↓ brake, A/← and D/→ steer.
 - Touch controls on mobile and tablet.
-- Offline bot races: choose 0, 3, 5, 7 or 11 AI opponents and easy/normal/hard pace. Bots follow the circuit locally; no Internet or server is needed.
+- Offline bot races: choose 0, 3, 5, 7 or 11 AI opponents and easy/normal/hard pace. Bots follow the circuit locally; no Internet or server is needed. The 2D fallback also draws rivals and supports finishing a three-lap race when the 3D library is unavailable.
 - Three-lap race, speed/lap/time HUD and finish result.
 - Arcade handling, not a professional simulator or photorealistic 4K game.
 
