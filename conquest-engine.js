@@ -57,7 +57,10 @@
     if(day%365===0){state.stability=Math.min(100,state.stability+2);note('Nuevo año: revisión nacional y bonificación de estabilidad.')}
     paint();save();
   }
-  function stop(){if(timer)clearInterval(timer);timer=null;save()}\n  function runClock(){if(timer)clearInterval(timer);if(!paused&&state)timer=setInterval(tick,1000/speedMultiplier)}\n  function togglePause(){if(!state)return;paused=!paused;runClock();const b=$('#pauseConquest');if(b)b.textContent=paused?'REANUDAR':'PAUSAR';paint()}\n  function setSpeed(value){speedMultiplier=Math.max(1,Math.min(4,Number(value)||1));if(!paused)runClock()}
+  function stop(){if(timer)clearInterval(timer);timer=null;save()}
+  function runClock(){if(timer)clearInterval(timer);if(!paused&&state)timer=setInterval(tick,1000/speedMultiplier)}
+  function togglePause(){if(!state)return;paused=!paused;runClock();const b=$('#pauseConquest');if(b)b.textContent=paused?'REANUDAR':'PAUSAR';paint()}
+  function setSpeed(value){speedMultiplier=Math.max(1,Math.min(4,Number(value)||1));if(!paused)runClock()}
   function start(country,continueSaved=true){
     stop();let restored=null;try{restored=JSON.parse(localStorage.getItem('js-world-conquest-v2')||localStorage.getItem('js-world-conquest-v1')||'null')}catch(e){}
     if(continueSaved&&restored?.state?.id===country){state=restored.state;state.territories=state.territories||[country];state.military=state.military??Math.max(10,state.defense);day=restored.day||1;log=restored.log||[];note('Partida recuperada.')}
@@ -89,7 +92,8 @@
     }
     paint();save();
   }
-  $('#pauseConquest')?.addEventListener('click',togglePause);$('#gameSpeed')?.addEventListener('change',e=>setSpeed(e.target.value));$('#newConquest')?.addEventListener('click',()=>start($('#countrySelect').value,false));\n  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action,$('#campaignTarget')?.value)));
+  $('#pauseConquest')?.addEventListener('click',togglePause);$('#gameSpeed')?.addEventListener('change',e=>setSpeed(e.target.value));$('#newConquest')?.addEventListener('click',()=>start($('#countrySelect').value,false));
+  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action,$('#campaignTarget')?.value)));
   $('#campaignTarget')?.addEventListener('change',e=>selectTarget(e.target.value));
   $('#countrySelect')?.addEventListener('change',e=>{const d=defs[e.target.value];if(!d)return;$('#countryFlag').textContent=d.flag;$('#countryName').textContent=d.name.toUpperCase();$('#countryDescription').textContent=d.region+' · '+d.pop.toLocaleString('es-ES')+' millones de habitantes. Elige esta nación para comenzar.';const vals={ECONOMÍA:d.economy,INDUSTRIA:d.industry,TECNOLOGÍA:d.tech,DEFENSA:d.defense};$('#countryStats').innerHTML=Object.entries(vals).map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b><i style=\"--v:'+v+'%\"></i></div>').join('')});
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('js-world-conquest-v2')||'null')}catch(e){return null}})();
