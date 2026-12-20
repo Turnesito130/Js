@@ -60,9 +60,9 @@
       $('#selectedCarName').textContent=selectedCar.brand+' '+selectedCar.model;
       $('#selectedCarClass').textContent=selectedCar.type.toUpperCase()+' · '+selectedCar.drive;
       const rows=[
-        ['POTENCIA',selectedCar.power?selectedCar.power.toLocaleString('es-ES')+' CV':'Sin dato'],
+        ['POTENCIA',selectedCar.power?selectedCar.power.toLocaleString('es-ES')+' '+(selectedCar.powerUnit||'CV'):'Sin dato'],
         ['PAR MOTOR',selectedCar.torque?selectedCar.torque.toLocaleString('es-ES')+' Nm':'Sin dato'],
-        ['PESO',selectedCar.weight?selectedCar.weight.toLocaleString('es-ES')+' kg':'Sin dato'],
+        ['PESO',selectedCar.weight?selectedCar.weight.toLocaleString('es-ES')+' kg ('+(selectedCar.weightLabel||'peso declarado')+')':'Sin dato'],
         ['0–100 KM/H',selectedCar.zero100?selectedCar.zero100+' s':'Sin dato oficial'],
         ['0–200 KM/H',selectedCar.zero200?selectedCar.zero200+' s':'Sin dato oficial'],
         ['0–300 KM/H',selectedCar.zero300?selectedCar.zero300+' s':'Sin dato oficial'],
