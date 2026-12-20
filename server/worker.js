@@ -7,7 +7,7 @@ const COUNTRY_BASE = {
   france:{name:"Francia",flag:"🇫🇷",cash:820,pop:68,economy:82,industry:81,tech:85,defense:84,stability:81,territory:["Francia"]}
 };
 const COSTS={industry:180,research:150,infrastructure:130,defense:160,campaign:250};
-function freshWorld(){return {day:1,players:{},owners:{},countries:Object.fromEntries(Object.entries(COUNTRY_BASE).map(([id,c])=>[id,{...c,id,territory:[...c.territory]}])),updatedAt:Date.now()};}
+function freshWorld(){return {day:1,players:{},owners:{},playerKeys:{},countries:Object.fromEntries(Object.entries(COUNTRY_BASE).map(([id,c])=>[id,{...c,id,territory:[...c.territory]}])),updatedAt:Date.now()};}
 export default {
   async fetch(request, env) {
     const url=new URL(request.url);
@@ -21,7 +21,7 @@ export default {
 };
 export class GameRoom {
   constructor(ctx,env){this.ctx=ctx;this.env=env;this.sessions=new Map();}
-  async getWorld(){let world=await this.ctx.storage.get("world");if(!world){world=freshWorld();await this.ctx.storage.put("world",world)}return world;}
+  async getWorld(){let world=await this.ctx.storage.get("world");if(!world){world=freshWorld();await this.ctx.storage.put("world",world)}if(!world.owners)world.owners={};if(!world.playerKeys)world.playerKeys={};return world;}
   async fetch(request){
     const pair=new WebSocketPair(),client=pair[0],server=pair[1];server.accept();
     const playerId=crypto.randomUUID();this.sessions.set(playerId,server);
@@ -38,11 +38,17 @@ export class GameRoom {
     if(typeof raw!=="string"||raw.length>20000)return;
     let m;try{m=JSON.parse(raw)}catch{return}if(!m||typeof m.type!=="string")return;
     if(m.type==="racing:state"){this.broadcast({type:m.type,playerId,payload:m.payload||{},sentAt:Date.now()},playerId);return}
+    if(m.type==="conquest:resume"){
+      const key=String(m.payload?.playerKey||"").slice(0,100),world=await this.getWorld(),id=world.playerKeys[key];
+      if(key&&id&&world.countries[id]){world.players[playerId]=id;world.owners[id]=playerId;await this.ctx.storage.put("world",world);this.broadcast({type:"conquest:state",payload:world})}
+      return;
+    }
     if(m.type==="conquest:select"){
-      const id=m.payload?.countryId;if(!Object.hasOwn(COUNTRY_BASE,id)){this.send(playerId,{type:"error",message:"País no válido"});return}
-      const world=await this.getWorld(),owner=world.owners[id];
-      if(owner&&owner!==playerId){this.send(playerId,{type:"error",message:"Ese país ya lo controla otro jugador"});return}
-      world.players[playerId]=id;world.owners[id]=playerId;world.updatedAt=Date.now();await this.ctx.storage.put("world",world);this.broadcast({type:"conquest:state",payload:world});return;
+      const id=m.payload?.countryId,key=String(m.payload?.playerKey||"").slice(0,100);
+      if(!Object.hasOwn(COUNTRY_BASE,id)){this.send(playerId,{type:"error",message:"País no válido"});return}
+      const world=await this.getWorld(),owner=world.owners[id],samePlayer=key&&world.playerKeys[key]===id;
+      if(owner&&owner!==playerId&&!samePlayer){this.send(playerId,{type:"error",message:"Ese país ya lo controla otro jugador"});return}
+      world.players[playerId]=id;world.owners[id]=playerId;if(key)world.playerKeys[key]=id;world.updatedAt=Date.now();await this.ctx.storage.put("world",world);this.broadcast({type:"conquest:state",payload:world});return;
     }
     if(m.type==="conquest:action"){
       const world=await this.getWorld(),id=world.players[playerId],country=id&&world.countries[id];
@@ -70,6 +76,7 @@ export class GameRoom {
     if(m.type==="save"){const data=JSON.stringify(m.payload||{});if(data.length<=100000){await this.ctx.storage.put("custom-save:"+playerId,m.payload||{});this.send(playerId,{type:"save:ok",updatedAt:Date.now()})}}
   }
   async alarm(){
+    if(!this.sessions.size)return;
     const world=await this.getWorld();world.day++;
     for(const [id,c] of Object.entries(world.countries)){const income=Math.max(2,c.economy*.13+c.industry*.09+c.territory.length*4);c.cash+=income;c.stability=Math.max(35,Math.min(100,c.stability+(c.economy>70?.015:-.02)));if(world.day%30===0)c.pop+=Math.max(.01,c.pop*.0007)}
     world.updatedAt=Date.now();await this.ctx.storage.put("world",world);
