@@ -46,7 +46,7 @@ test('World Conquest supports pausing, speed control and starting a fresh campai
 
 test('Racing catalogue contains real, sourced supercars and hypercars with honest missing data', async () => {
   const cars = await readFile(new URL('../cars.js', import.meta.url), 'utf8');
-  for (const id of ['ferrari-296-gtb','lamborghini-revuelto','mercedes-amg-one','porsche-911-gt3-rs','rimac-nevera','bugatti-tourbillon','koenigsegg-jesko-absolut','pagani-utopia-roadster']) assert.ok(cars.includes(id));
+  for (const id of ['ferrari-296-gtb','lamborghini-revuelto','mercedes-amg-one','porsche-911-gt3-rs','rimac-nevera','bugatti-tourbillon','koenigsegg-jesko-absolut','pagani-utopia-roadster','lamborghini-aventador-svj','bugatti-chiron-super-sport','mclaren-p1','porsche-918-spyder']) assert.ok(cars.includes(id));
   assert.ok(cars.includes('sourceLabel'));
   assert.ok(cars.includes('zero100:null'));
   assert.ok(cars.includes('braking:null'));
