@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070a12">
+  <meta name="description" content="JS — Racing y World Conquest">
+  <title>JS — Play beyond limits</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="JS inicio"><span class="brand-mark">J</span><span>S<span class="brand-dot">.</span></span></a>
+    <div class="top-meta"><span class="live-dot"></span> GAME UNIVERSE <span class="meta-divider">/</span> <span id="clock">00:00</span></div>
+    <button class="sound-toggle" id="soundToggle" aria-label="Alternar sonido">♫ <span>SONIDO</span></button>
+  </header>
+
+  <main>
+    <section class="intro" id="intro">
+      <div class="intro-copy">
+        <p class="eyebrow"><span>01</span> / TWO WORLDS. ONE UNIVERSE.</p>
+        <h1>CHOOSE<br><em>YOUR</em> WORLD.</h1>
+        <p class="intro-sub">Dos universos. Infinitas formas de jugar.<br>Entra, compite y conquista.</p>
+        <div class="swipe-hint"><span class="swipe-line"></span> DESLIZA PARA EXPLORAR <span class="key-hint">← &nbsp; →</span></div>
+      </div>
+      <div class="world-picker" id="worldPicker">
+        <article class="world-card racing-card" data-world="racing">
+          <div class="card-bg racing-bg"></div><div class="card-shade"></div>
+          <div class="card-index">01 <span>RACING SERIES</span></div>
+          <div class="card-content"><p>FEEL THE SPEED</p><h2>RACING<span>.</span></h2><div class="card-bottom"><span>3D DRIVING EXPERIENCE</span><button class="enter-button" data-open="racing" aria-label="Entrar en Racing">↗</button></div></div>
+        </article>
+        <article class="world-card conquest-card" data-world="conquest">
+          <div class="card-bg conquest-bg"></div><div class="card-shade"></div>
+          <div class="card-index">02 <span>GLOBAL STRATEGY</span></div>
+          <div class="card-content"><p>SHAPE THE FUTURE</p><h2>WORLD<br>CONQUEST<span>.</span></h2><div class="card-bottom"><span>REAL-TIME WORLD STRATEGY</span><button class="enter-button" data-open="conquest" aria-label="Entrar en World Conquest">↗</button></div></div>
+        </article>
+      </div>
+      <div class="picker-controls"><button id="prevWorld" aria-label="Mundo anterior">←</button><div class="picker-progress"><span id="pickerProgress"></span></div><button id="nextWorld" aria-label="Mundo siguiente">→</button></div>
+    </section>
+
+    <section class="game-screen hidden" id="racingScreen">
+      <div class="game-head"><button class="back-button" data-back>← VOLVER</button><div><span class="eyebrow">JS / 01</span><h2>RACING<span>.</span></h2></div><span class="mode-tag">ARCADE PROTOTYPE</span></div>
+      <div class="racing-layout">
+        <div class="race-stage"><canvas id="raceCanvas" aria-label="Vista de conducción"></canvas><div class="race-hud"><div><small>VELOCIDAD</small><strong id="speed">000</strong><small>KM/H</small></div><div class="race-lap">VUELTA <b id="lap">01</b><span> / 03</span></div><div class="race-time"><small>TIEMPO</small><b id="raceTime">00:00.0</b></div></div><div class="race-overlay" id="raceOverlay"><span class="eyebrow">READY TO DRIVE?</span><h3>THE ROAD<br>IS YOURS.</h3><button class="primary-button" id="startRace">INICIAR CARRERA <span>↗</span></button></div></div>
+        <aside class="race-options"><p class="eyebrow">CONFIGURACIÓN</p><label for="trackSelect">SELECCIONA CIRCUITO</label><select id="trackSelect"><option value="coast">Coastal Run</option><option value="desert">Desert Ring</option><option value="night">Neon District</option></select><div class="car-preview"><div class="car-silhouette">▰</div><small>VEHÍCULO DE PRUEBA</small><strong>JS / GT-01</strong><span>RWD · CLASS A</span></div><div class="control-note"><b>CONTROLES</b><span>← → o A / D · Girar</span><span>↑ o W · Acelerar</span><span>↓ o S · Frenar</span><span>ESPACIO · Reiniciar</span></div><p class="prototype-note">Prototipo local. El modo online llegará con el servidor multijugador.</p></aside>
+      </div>
+    </section>
+
+    <section class="game-screen hidden" id="conquestScreen">
+      <div class="game-head"><button class="back-button" data-back>← VOLVER</button><div><span class="eyebrow">JS / 02</span><h2>WORLD CONQUEST<span>.</span></h2></div><span class="mode-tag">REAL-TIME STRATEGY</span></div>
+      <div class="conquest-layout">
+        <div class="world-map-panel"><div class="map-topline"><span>MAPA MUNDIAL / TEMPORADA 01</span><span class="live-dot"></span><span id="simStatus">SIMULACIÓN EN PAUSA</span></div><div class="map-art" id="mapArt"><svg viewBox="0 0 900 440" role="img" aria-label="Mapa esquemático de países"><defs><linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#102c3b"/><stop offset="1" stop-color="#071724"/></linearGradient></defs><rect width="900" height="440" fill="url(#ocean)"/><g fill="#234c50" stroke="#7ab6a0" stroke-opacity=".5" stroke-width="1.5"><path d="M75 100l65-45 75 20 25 48-30 30-10 50-42 28-35-32-37-12-30-45z"/><path d="M205 245l55 5 35 50-20 85-30 28-22-70-30-55z"/><path d="M390 95l65-38 85 12 38 35-20 42-65 12-45-24-45 5z"/><path d="M430 170l65-15 58 38-10 90-48 83-42-30-25-80z"/><path d="M570 95l80-40 105 35 48 65-42 45-85-12-40 35-55-40-35-48z"/><path d="M720 265l70-18 50 42-30 55-75-5-35-35z"/></g><g fill="#c6a66a" opacity=".8"><circle cx="170" cy="145" r="4"/><circle cx="465" cy="125" r="4"/><circle cx="500" cy="225" r="4"/><circle cx="660" cy="145" r="4"/><circle cx="740" cy="150" r="4"/></g><g class="map-labels" fill="#d9e8e4" font-size="12" font-family="Arial" letter-spacing="2"><text x="115" y="130">N. AMERICA</text><text x="410" y="115">EUROPE</text><text x="470" y="255">AFRICA</text><text x="675" y="125">ASIA</text><text x="220" y="335">S. AMERICA</text></g></svg><div class="map-vignette"></div></div><div class="map-footer"><span>MAPA ESQUEMÁTICO · DATOS DE JUEGO</span><span id="worldYear">AÑO 2026</span></div></div>
+        <aside class="country-panel"><p class="eyebrow">ELIGE TU NACIÓN</p><h3>Tu historia<br>empieza aquí.</h3><label for="countrySelect">PAÍS</label><select id="countrySelect"><option value="usa">Estados Unidos</option><option value="russia">Rusia</option><option value="china">China</option><option value="spain">España</option><option value="uk">Reino Unido</option><option value="france">Francia</option></select><div class="country-flag" id="countryFlag">🇺🇸</div><h4 id="countryName">ESTADOS UNIDOS</h4><p id="countryDescription" class="country-description">Potencia económica y tecnológica con gran capacidad logística.</p><div class="stats" id="countryStats"><div><span>ECONOMÍA</span><b>92</b><i style="--v:92%"></i></div><div><span>INDUSTRIA</span><b>88</b><i style="--v:88%"></i></div><div><span>TECNOLOGÍA</span><b>94</b><i style="--v:94%"></i></div><div><span>DEFENSA</span><b>90</b><i style="--v:90%"></i></div></div><button class="primary-button full" id="startConquest">CREAR PARTIDA <span>↗</span></button><p class="prototype-note" id="conquestMessage">La simulación local es una primera base. Las partidas online persistentes se añadirán al conectar el servidor.</p></aside>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><span>© 2026 JS UNIVERSE</span><span>BUILT TO PLAY DIFFERENT</span><span>V 0.1.0 / FOUNDATION</span></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
