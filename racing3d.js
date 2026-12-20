@@ -3,7 +3,7 @@
   if (!window.THREE) { console.warn('Three.js no está disponible; se mantiene el modo de reserva.'); return; }
   const THREE=window.THREE, host=document.getElementById('threeStage');
   if(!host) return;
-  let renderer,scene,camera,car,road,clock,raf=0,running=false,speed=0,steer=0,distance=0,lap=1;
+  let renderer,scene,camera,car,road,clock,raf=0,running=false,speed=0,steer=0,distance=0,lap=1,netClock=0;const remoteCars=new Map();
   const keys=new Set();let trackKey='coast',curve,roadLength=0,carProgress=0;
   const presets={
     coast:{sky:0x9ab9c5,ground:0x31534a,road:0x303940,accent:0x6edbd3,side:0x557c70,curve:[[-55,0,0],[-35,0,-85],[25,0,-145],[75,0,-75],[35,0,5],[-25,0,90]]},
@@ -63,6 +63,8 @@
     const p=curve.getPointAt(carProgress),t=curve.getTangentAt(carProgress),side=new THREE.Vector3(-t.z,0,t.x).normalize();
     car.position.copy(p).addScaledVector(side,steer*2.7);car.position.y=.05;car.rotation.y=Math.atan2(t.x,t.z)-steer*.22;
     const behind=p.clone().addScaledVector(t,-10).add(new THREE.Vector3(0,5.2,0));camera.position.lerp(behind,1-Math.exp(-4*dt));const look=p.clone().addScaledVector(t,7);look.y+=1;camera.lookAt(look);
+    netClock+=dt;if(netClock>.12){netClock=0;if(window.JSNet?.send)window.JSNet.send('racing:state',{track:trackKey,progress:carProgress,steer,speed})}
+    for(const [id,data] of remoteCars){if(data.track!==trackKey)continue;const rp=curve.getPointAt(data.progress||0),rt=curve.getTangentAt(data.progress||0),rs=new THREE.Vector3(-rt.z,0,rt.x).normalize();data.mesh.position.copy(rp).addScaledVector(rs,(data.steer||0)*2.7);data.mesh.position.y=.05;data.mesh.rotation.y=Math.atan2(rt.x,rt.z)-(data.steer||0)*.22}
     if(distance>roadLength*3){lap=3;distance=0}
     const speedEl=document.getElementById('speed');if(speedEl)speedEl.textContent=String(Math.round(speed*3.6)).padStart(3,'0');
     const lapEl=document.getElementById('lap');if(lapEl)lapEl.textContent=String(lap).padStart(2,'0');
@@ -71,6 +73,7 @@
   function start(){if(!renderer)init();running=true;speed=0}
   function stop(){running=false;speed=0}
   function setTrack(key){if(!renderer)init();buildTrack(key)}
+  window.addEventListener('js:network',e=>{const m=e.detail||{};if(m.type==='racing:state'&&m.playerId&&m.payload){let item=remoteCars.get(m.playerId);if(!item){const mesh=buildCar();mesh.scale.setScalar(.92);scene.add(mesh);item={mesh};remoteCars.set(m.playerId,item)}Object.assign(item,m.payload)}if(m.type==='player:left'&&m.playerId){const item=remoteCars.get(m.playerId);if(item){scene.remove(item.mesh);remoteCars.delete(m.playerId)}}});
   window.JSRacing3D={start,stop,setTrack,get ready(){return !!renderer}};
   init();
 })();
