@@ -19,6 +19,7 @@ jobs:
           node --check multiplayer-config.js
           node --check multiplayer-client.js
           node --input-type=module --check < server/worker.js
+          node --test tests/*.test.mjs
       - name: Create browser ZIP
         run: |
           zip -r JS-browser-build.zip \
