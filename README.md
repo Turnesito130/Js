@@ -1,6 +1,6 @@
 # JS — Game Universe
 
-A browser game hub with two single-player games. Multiplayer is deliberately parked for a later phase and is not included in the playable browser build.
+A browser game hub with two single-player games. Multiplayer is deliberately parked for a later phase and is not included in the playable browser build. This build focuses on local play, touch support and persistent strategy saves.
 
 ## Play on Chromebook
 
