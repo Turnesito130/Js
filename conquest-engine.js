@@ -33,6 +33,7 @@
     if(day%90===0){state.economy=Math.min(100,state.economy+.4);note('Informe trimestral: economía y población actualizadas.')}
     paint();save();
   }
+  function stop(){if(timer)clearInterval(timer);timer=null;save()}
   function start(country,continueSaved=true){
     if(timer)clearInterval(timer);
     let restored=null;
@@ -58,5 +59,5 @@
   if(saved&&saved.state&&defs[saved.state.id]){$('#countrySelect').value=saved.state.id;$('#countryFlag').textContent=saved.state.flag;$('#countryName').textContent=saved.state.name.toUpperCase();$('#conquestMessage').textContent='Existe una partida guardada de '+saved.state.name+'. Pulsa CONTINUAR para reanudarla.'}
   window.addEventListener('js:welcome',e=>{if(state&&window.JSNet?.connected)window.JSNet.send('conquest:select',{countryId:state.id,playerKey:window.JSNet.playerKey})});
   window.addEventListener('js:network',e=>{const m=e.detail||{};if(m.type==='conquest:state'&&m.payload&&window.JSNet?.playerId){const id=m.payload.players?.[window.JSNet.playerId];if(id&&m.payload.countries?.[id]){state=m.payload.countries[id];state.id=id;day=m.payload.day||day;paint();save()}}if(m.type==='error')note(m.message||'Error de sala')});
-  window.JSConquestEngine={start,save,act,getState:()=>state?JSON.parse(JSON.stringify(state)):null};
+  window.JSConquestEngine={start,stop,save,act,getState:()=>state?JSON.parse(JSON.stringify(state)):null};
 })();
