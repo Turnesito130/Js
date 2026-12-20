@@ -17,7 +17,7 @@ Messages currently supported: `racing:state`, `conquest:action`, `conquest:state
 4. Copy the deployed HTTPS worker URL and configure it in `multiplayer-config.js` as a WSS URL.
 5. Test two separate browser sessions before inviting friends.
 
-The worker is source code only until deployed. It is not online merely because it exists in GitHub. Authentication, rate limiting, abuse controls, reconnect recovery and authoritative game rules are still required before public release.
+The worker is source code only until deployed. It is not online merely because it exists in GitHub. Authentication, rate limiting, abuse controls, reconnect recovery and authoritative racing rules are still required before public release. Neutral countries are not AI-controlled; they can be claimed or targeted by players.
 
 ## Current limitations
 
