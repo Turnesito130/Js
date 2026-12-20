@@ -1,0 +1,21 @@
+name: Package JS browser build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Create browser ZIP
+        run: zip -r JS-browser-build.zip index.html styles.css app.js README.md
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JS-browser-build
+          path: JS-browser-build.zip
+          retention-days: 30
