@@ -22,7 +22,7 @@
   };
   const labels={industry:'Industria',research:'Investigación',infrastructure:'Infraestructura',defense:'Defensa',recruit:'Reclutamiento',campaign:'Campaña'};
   const costs={industry:180,research:150,infrastructure:130,defense:160,recruit:210,campaign:250};
-  let state=null,day=1,timer=null,log=[];
+  let state=null,day=1,timer=null,log=[],paused=false,speedMultiplier=1;
   const fmt=n=>Math.round(n).toLocaleString('es-ES');
   const clone=o=>JSON.parse(JSON.stringify(o));
   function income(){return Math.max(2,state.economy*.13+state.industry*.09+state.territories.length*3.5)}
@@ -44,7 +44,7 @@
     if($('#territoryCount'))$('#territoryCount').textContent=state.territories.length;
     if($('#income'))$('#income').textContent='+'+fmt(income())+' M / día';
     $('#worldYear').textContent='AÑO '+(2026+Math.floor(day/365))+' · DÍA '+day;
-    $('#simStatus').textContent='PARTIDA LOCAL · '+state.name.toUpperCase();
+    $('#simStatus').textContent=(paused?'EN PAUSA · ':'PARTIDA LOCAL · ')+state.name.toUpperCase();
     $('#countryFlag').textContent=state.flag;$('#countryName').textContent=state.name.toUpperCase();
     $('#countryDescription').textContent=state.region+' · '+state.territories.length+' territorios bajo tu control.';
     $('#conquestMessage').textContent='Partida local guardada automáticamente. Día '+day+'.';
@@ -57,12 +57,12 @@
     if(day%365===0){state.stability=Math.min(100,state.stability+2);note('Nuevo año: revisión nacional y bonificación de estabilidad.')}
     paint();save();
   }
-  function stop(){if(timer)clearInterval(timer);timer=null;save()}
+  function stop(){if(timer)clearInterval(timer);timer=null;save()}\n  function runClock(){if(timer)clearInterval(timer);if(!paused&&state)timer=setInterval(tick,1000/speedMultiplier)}\n  function togglePause(){if(!state)return;paused=!paused;runClock();const b=$('#pauseConquest');if(b)b.textContent=paused?'REANUDAR':'PAUSAR';paint()}\n  function setSpeed(value){speedMultiplier=Math.max(1,Math.min(4,Number(value)||1));if(!paused)runClock()}
   function start(country,continueSaved=true){
     stop();let restored=null;try{restored=JSON.parse(localStorage.getItem('js-world-conquest-v2')||localStorage.getItem('js-world-conquest-v1')||'null')}catch(e){}
     if(continueSaved&&restored?.state?.id===country){state=restored.state;state.territories=state.territories||[country];state.military=state.military??Math.max(10,state.defense);day=restored.day||1;log=restored.log||[];note('Partida recuperada.')}
     else{const d=defs[country]||defs.usa;state={...clone(d),id:country,territories:[country],military:Math.round(d.defense*1.3),cash:d.cash};delete state.x;delete state.y;delete state.region;day=1;log=[];note('Nueva campaña iniciada como '+state.name+'. Los demás territorios son neutrales.')}
-    paint();const nearest=Object.keys(defs).filter(id=>!state.territories.includes(id)).sort((a,b)=>{const distance=id=>Math.min(...state.territories.map(owned=>Math.abs(defs[owned].x-defs[id].x)+Math.abs(defs[owned].y-defs[id].y)));return distance(a)-distance(b)})[0];if(nearest){$('#campaignTarget').value=nearest;selectTarget(nearest)}timer=setInterval(tick,1000);save();
+    paused=false;$('#pauseConquest').textContent='PAUSAR';paint();const nearest=Object.keys(defs).filter(id=>!state.territories.includes(id)).sort((a,b)=>{const distance=id=>Math.min(...state.territories.map(owned=>Math.abs(defs[owned].x-defs[id].x)+Math.abs(defs[owned].y-defs[id].y)));return distance(a)-distance(b)})[0];if(nearest){$('#campaignTarget').value=nearest;selectTarget(nearest)}runClock();save();
   }
   function act(type,target){
     if(!state){note('Primero crea o continúa una partida.');return}
@@ -89,12 +89,12 @@
     }
     paint();save();
   }
-  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action,$('#campaignTarget')?.value)));
+  $('#pauseConquest')?.addEventListener('click',togglePause);$('#gameSpeed')?.addEventListener('change',e=>setSpeed(e.target.value));$('#newConquest')?.addEventListener('click',()=>start($('#countrySelect').value,false));\n  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>act(b.dataset.action,$('#campaignTarget')?.value)));
   $('#campaignTarget')?.addEventListener('change',e=>selectTarget(e.target.value));
   $('#countrySelect')?.addEventListener('change',e=>{const d=defs[e.target.value];if(!d)return;$('#countryFlag').textContent=d.flag;$('#countryName').textContent=d.name.toUpperCase();$('#countryDescription').textContent=d.region+' · '+d.pop.toLocaleString('es-ES')+' millones de habitantes. Elige esta nación para comenzar.';const vals={ECONOMÍA:d.economy,INDUSTRIA:d.industry,TECNOLOGÍA:d.tech,DEFENSA:d.defense};$('#countryStats').innerHTML=Object.entries(vals).map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b><i style=\"--v:'+v+'%\"></i></div>').join('')});
   const saved=(()=>{try{return JSON.parse(localStorage.getItem('js-world-conquest-v2')||'null')}catch(e){return null}})();
   const options=Object.entries(defs).map(([id,c])=>'<option value="'+id+'">'+c.flag+' '+c.name+'</option>').join('');
   $('#countrySelect').innerHTML=options;$('#campaignTarget').innerHTML=options;
   if(saved?.state?.id&&defs[saved.state.id]){$('#countrySelect').value=saved.state.id;$('#conquestMessage').textContent='Partida guardada de '+saved.state.name+'. Pulsa CONTINUAR para retomarla.'}
-  window.JSConquestEngine={start,stop,save,act,getState:()=>state?clone(state):null};
+  window.JSConquestEngine={start,stop,save,act,togglePause,setSpeed,getState:()=>state?clone(state):null};
 })();
