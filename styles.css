@@ -8,3 +8,5 @@
 @media(max-width:560px){.network-controls{grid-template-columns:1fr 1fr}.network-controls input{grid-column:1/-1}.network-controls button{padding:10px 5px}}
 
 .campaign-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}.campaign-controls select{min-width:0;background:#111e2a;border:1px solid #ffffff25;color:#dce8e8;padding:9px;font:8px 'DM Mono',monospace}.campaign-controls button{background:#3a2526;border:1px solid #9a5d58;color:#f1d8d4;padding:8px 4px;font:8px 'DM Mono',monospace;cursor:pointer}.campaign-controls button:hover{background:#593332}
+
+.campaign-label{display:block;color:#9aabb4;font:8px 'DM Mono',monospace;letter-spacing:1px;margin:12px 0 6px}.campaign-controls{margin-top:0}
