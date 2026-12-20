@@ -1,0 +1,76 @@
+/* JS Racing 3D — Three.js client engine. */
+(() => {
+  if (!window.THREE) { console.warn('Three.js no está disponible; se mantiene el modo de reserva.'); return; }
+  const THREE=window.THREE, host=document.getElementById('threeStage');
+  if(!host) return;
+  let renderer,scene,camera,car,road,clock,raf=0,running=false,speed=0,steer=0,distance=0,lap=1;
+  const keys=new Set();let trackKey='coast',curve,roadLength=0,carProgress=0;
+  const presets={
+    coast:{sky:0x9ab9c5,ground:0x31534a,road:0x303940,accent:0x6edbd3,side:0x557c70,curve:[[-55,0,0],[-35,0,-85],[25,0,-145],[75,0,-75],[35,0,5],[-25,0,90]]},
+    desert:{sky:0xd9a77a,ground:0x9b704d,road:0x39383a,accent:0xf0c27b,side:0xb78a5a,curve:[[-55,0,0],[-75,0,-90],[-5,0,-155],[75,0,-110],[60,0,-20],[0,0,65]]},
+    night:{sky:0x101a35,ground:0x182b36,road:0x202a34,accent:0x70e4df,side:0x263e50,curve:[[-55,0,0],[-25,0,-95],[65,0,-135],[80,0,-35],[15,0,65],[-50,0,85]]}
+  };
+  function material(color,roughness=.8,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
+  function buildCar(){
+    const g=new THREE.Group(),paint=material(0x20c8c4,.28,.55),glass=material(0x142b3a,.16,.5),rubber=material(0x080b0f),light= new THREE.MeshBasicMaterial({color:0xffffff});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(2.15,.55,4.2),paint);body.position.y=.72;g.add(body);
+    const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.55,.62,1.9),glass);cabin.position.set(0,1.22,-.25);g.add(cabin);
+    const hood=new THREE.Mesh(new THREE.BoxGeometry(1.85,.18,1.15),paint);hood.position.set(0,.98,1.28);g.add(hood);
+    for(const x of [-1,1])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,20),rubber);w.rotation.z=Math.PI/2;w.position.set(x*1.04,.48,z);g.add(w)}
+    for(const x of [-.67,.67]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.35,.13,.06),light);lamp.position.set(x,.79,2.13);g.add(lamp)}
+    const spoiler=new THREE.Mesh(new THREE.BoxGeometry(2.05,.12,.35),material(0x111820,.35,.4));spoiler.position.set(0,1.16,-2);g.add(spoiler);
+    return g;
+  }
+  function init(){
+    try{
+      renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(host.clientWidth||800,host.clientHeight||450);renderer.shadowMap.enabled=false;
+      renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+      scene=new THREE.Scene();scene.background=new THREE.Color(0x9ab9c5);scene.fog=new THREE.Fog(0x9ab9c5,90,330);
+      camera=new THREE.PerspectiveCamera(65,(host.clientWidth||800)/(host.clientHeight||450),.1,600);
+      scene.add(new THREE.HemisphereLight(0xe5f5ff,0x35463d,2));
+      const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-45,90,35);scene.add(sun);
+      clock=new THREE.Clock();car=buildCar();scene.add(car);buildTrack(trackKey);car.position.set(0,0,0);camera.position.set(0,7,12);camera.lookAt(0,0,0);
+      window.addEventListener('resize',resize);window.addEventListener('keydown',onDown);window.addEventListener('keyup',onUp);
+      host.dataset.ready='true';
+      const canvas=document.getElementById('raceCanvas');if(canvas)canvas.style.visibility='hidden';
+      tick();
+    }catch(e){console.error('No se pudo iniciar Racing 3D',e)}
+  }
+  function buildTrack(key){
+    trackKey=presets[key]?key:'coast';const p=presets[trackKey];scene.background.setHex(p.sky);scene.fog.color.setHex(p.sky);
+    if(road){scene.remove(road);road.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
+    const old=scene.getObjectByName('trackDecor');if(old){scene.remove(old);old.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
+    const decor=new THREE.Group();decor.name='trackDecor';scene.add(decor);
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(700,700),material(p.ground));ground.rotation.x=-Math.PI/2;ground.position.y=-.18;decor.add(ground);
+    const points=p.curve.map(v=>new THREE.Vector3(v[0],0,v[2]));curve=new THREE.CatmullRomCurve3(points,true,'catmullrom',.35);roadLength=curve.getLength();
+    const roadMat=material(p.road,.94),roadMesh=new THREE.Mesh(new THREE.TubeGeometry(curve,260,8,8,true),roadMat);roadMesh.scale.y=.035;roadMesh.position.y=.03;decor.add(roadMesh);
+    const lineMat=new THREE.MeshBasicMaterial({color:0xe9e9df});
+    for(let i=0;i<180;i+=3){const t=i/180,pt=curve.getPointAt(t),tan=curve.getTangentAt(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();for(const s of [-1,1]){const dash=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,1.6),lineMat);dash.position.copy(pt).addScaledVector(side,s*4.9);dash.position.y=.1;dash.rotation.y=Math.atan2(tan.x,tan.z);decor.add(dash)}}
+    const edgeMat=material(p.accent,.5,.2),treeMat=material(p.side);
+    for(let i=0;i<70;i++){const t=i/70,pt=curve.getPointAt(t),tan=curve.getTangentAt(t),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();for(const s of [-1,1]){const pos=pt.clone().addScaledVector(side,13+Math.random()*9);if(trackKey==='night'){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,5,6),treeMat);pole.position.set(pos.x,2.4,pos.z);decor.add(pole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),new THREE.MeshBasicMaterial({color:p.accent}));bulb.position.set(pos.x,5,pos.z);decor.add(bulb)}else{const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,2,6),treeMat);trunk.position.set(pos.x,1,pos.z);decor.add(trunk);const top=new THREE.Mesh(new THREE.ConeGeometry(trackKey==='desert'?1.8:2.5,trackKey==='desert'?2.4:5,7),edgeMat);top.position.set(pos.x,trackKey==='desert'?2.8:4,pos.z);decor.add(top)}}}
+    road=decor;carProgress=0;distance=0;lap=1;
+  }
+  function resize(){if(!renderer)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  function onDown(e){const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k))keys.add(k)}
+  function onUp(e){keys.delete(e.key.toLowerCase())}
+  function update(dt){
+    if(!running)return;
+    const throttle=keys.has('arrowup')||keys.has('w'),brake=keys.has('arrowdown')||keys.has('s'),left=keys.has('arrowleft')||keys.has('a'),right=keys.has('arrowright')||keys.has('d');
+    speed=THREE.MathUtils.clamp(speed+(throttle?34:brake?-65:-10)*dt,0,72);
+    steer=THREE.MathUtils.damp(steer,(right?1:left?-1:0),5,dt);
+    carProgress=(carProgress+speed*dt/roadLength)%1;distance+=speed*dt;
+    const p=curve.getPointAt(carProgress),t=curve.getTangentAt(carProgress),side=new THREE.Vector3(-t.z,0,t.x).normalize();
+    car.position.copy(p).addScaledVector(side,steer*2.7);car.position.y=.05;car.rotation.y=Math.atan2(t.x,t.z)-steer*.22;
+    const behind=p.clone().addScaledVector(t,-10).add(new THREE.Vector3(0,5.2,0));camera.position.lerp(behind,1-Math.exp(-4*dt));const look=p.clone().addScaledVector(t,7);look.y+=1;camera.lookAt(look);
+    if(distance>roadLength*3){lap=3;distance=0}
+    const speedEl=document.getElementById('speed');if(speedEl)speedEl.textContent=String(Math.round(speed*3.6)).padStart(3,'0');
+    const lapEl=document.getElementById('lap');if(lapEl)lapEl.textContent=String(lap).padStart(2,'0');
+  }
+  function tick(){raf=requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);update(dt);renderer.render(scene,camera)}
+  function start(){if(!renderer)init();running=true;speed=0}
+  function stop(){running=false;speed=0}
+  function setTrack(key){if(!renderer)init();buildTrack(key)}
+  window.JSRacing3D={start,stop,setTrack,get ready(){return !!renderer}};
+  init();
+})();
