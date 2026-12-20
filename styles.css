@@ -56,3 +56,5 @@
 .car-source a{color:var(--cyan);text-decoration:underline}
 .car-preview strong{font-size:17px}
 @media(max-width:850px){.car-catalog{grid-column:1/-1}.car-spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.race-mode-panel{border:1px solid #ffffff20;background:#09131d;padding:13px;margin:0 0 16px;display:grid;gap:8px}.race-mode-panel .eyebrow{margin:0;color:var(--cyan)}.race-mode-panel label{margin:4px 0 0}.race-mode-panel select{margin:0}.bot-status{font:8px 'DM Mono',monospace;color:#8da0aa;line-height:1.5;margin:2px 0 0}
